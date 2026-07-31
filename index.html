@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Destinos y Viajes - Tu Agencia de Turismo</title>
+    <link rel="stylesheet" href="/css/estilo.css">
+</head>
+<body>
+    <header>
+        <nav>
+            <div class="logo">
+                <span class="logo-destinos">Destinos</span>
+                <span class="logo-viajes">Y VIAJES</span>
+            </div>
+            <ul class="nav-links">
+                <li><a href="#inicio">Inicio</a></li>
+                <li><a href="#destinos">Destinos</a></li>
+                <li><a href="#servicios">Servicios</a></li>
+                <li><a href="#contacto">Contacto</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <section id="inicio" class="hero">
+        <div class="hero-content">
+            <h1>Descubre el Mundo con Nosotros</h1>
+            <p>Tu aventura comienza aquí. Viajes inolvidables a los mejores destinos</p>
+            <a href="#destinos" class="cta-button">Explorar Destinos</a>
+        </div>
+    </section>
+
+    <section id="destinos" class="section">
+        <h2 class="section-title">Destinos y Paquetes</h2>
+        <div class="destinations" id="destinations-list"></div>
+    </section>
+
+    <section id="servicios" class="section features">
+        <h2 class="section-title">¿Por Qué Elegirnos?</h2>
+        <div class="features-grid">
+            <div class="feature-item">
+                <div class="feature-icon">🎯</div>
+                <h3>Personalización Total</h3>
+                <p>Diseñamos tu viaje según tus preferencias, intereses y presupuesto</p>
+            </div>
+            <div class="feature-item">
+                <div class="feature-icon">💰</div>
+                <h3>Mejor Precio Garantizado</h3>
+                <p>Las tarifas más competitivas del mercado con opciones de financiación</p>
+            </div>
+            <div class="feature-item">
+                <div class="feature-icon">🛡️</div>
+                <h3>Seguridad y Confianza</h3>
+                <p>Viaja tranquilo con nuestros seguros y asistencia al viajero 24/7</p>
+            </div>
+            <div class="feature-item">
+                <div class="feature-icon">⭐</div>
+                <h3>Experiencia Comprobada</h3>
+                <p>Más de 15 años creando momentos inolvidables para nuestros clientes</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="contacto" class="section">
+        <h2 class="section-title">Contáctanos</h2>
+        <form class="contact-form">
+            <div class="form-group">
+                <label for="name">Nombre Completo</label>
+                <input type="text" id="name" name="name" required>
+            </div>
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" required>
+            </div>
+            <div class="form-group">
+                <label for="phone">Teléfono</label>
+                <input type="tel" id="phone" name="phone">
+            </div>
+            <div class="form-group">
+                <label for="destination">Destino de Interés</label>
+                <input type="text" id="destination" name="destination">
+            </div>
+            <div class="form-group">
+                <label for="message">Mensaje</label>
+                <textarea id="message" name="message" rows="5" required></textarea>
+            </div>
+            <button type="submit" class="cta-button">Enviar Consulta</button>
+        </form>
+    </section>
+
+    <footer>
+        <p><strong>Destinos y Viajes</strong> - Tu puerta al mundo</p>
+        <p>📧 destinosyviajes01@gmail.com | 📞 +54 9 11 3902-0871</p>
+        <p style="margin-top: 1rem;">© 2024 Destinos y Viajes. Todos los derechos reservados.</p>
+    </footer>
+    <script src="index.js"></script>
+</body>
+</html>

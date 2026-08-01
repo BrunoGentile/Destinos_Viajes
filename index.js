@@ -1,141 +1,380 @@
+/* ============================================================
+   DESTINOS Y VIAJES - Carga de viajes desde Google Sheets
+   ============================================================
+   1. Desplegá el archivo google-apps-script.gs como Web App
+      (ver INSTRUCCIONES.md).
+   2. Pegá la URL que te da Google (termina en /exec) abajo
+      en SCRIPT_URL.
+   3. La página se actualizará sola cada INTERVALO_ACTUALIZACION
+      milisegundos con los datos de tu planilla.
+   ============================================================ 
+   AKfycbwkj5Jy4ab-J_tpEdFJuMbxwi7SCdyOi2NUIGd-AOxexerPURVlFwIRvmjt_kV1fix8OQ*/
 
-        const destinations = [
-            { name: 'Bariloche', url: 'https://nocheydiaturismo.com/paquetes?destino=Bariloche' },
-            { name: 'Bariloche - El Bolsón - Esquel', url: 'https://nocheydiaturismo.com/paquetes?destino=Bariloche%20-%20El%20Bols%C3%B3n%20-%20Esquel' },
-            { name: 'Búzios y Arraial Do Cabo', url: 'https://nocheydiaturismo.com/paquetes?destino=B%C3%BAzios%20y%20Arraial%20Do%20Cabo' },
-            { name: 'Cabo Frío y Río de Janeiro', url: 'https://nocheydiaturismo.com/paquetes?destino=Cabo%20Fr%C3%ADo%20y%20R%C3%ADo%20de%20Janeiro' },
-            { name: 'Calafate - Ushuaia', url: 'https://nocheydiaturismo.com/paquetes?destino=Calafate%20-%20Ushuaia' },
-            { name: 'Camboriú', url: 'https://nocheydiaturismo.com/paquetes?destino=Cambori%C3%BA' },
-            { name: 'Catamarca y Termas de Fiambalá', url: 'https://nocheydiaturismo.com/paquetes?destino=Catamarca%20y%20Termas%20de%20Fiambal%C3%A1' },
-            { name: 'Cataratas del Iguazú', url: 'https://nocheydiaturismo.com/paquetes?destino=Cataratas%20del%20Iguaz%C3%BA' },
-            { name: 'Chilecito - Termas de Fiambalá y Antofagasta', url: 'https://nocheydiaturismo.com/paquetes?destino=Chilecito%20-%20Termas%20de%20Fiambal%C3%A1%20y%20Antofagasta' },
-            { name: 'Ciudades Imperiales y Polonia', url: 'https://nocheydiaturismo.com/paquetes?destino=Ciudades%20Imperiales%20y%20Polonia' },
-            { name: 'Esquel y Campo de Tulipanes', url: 'https://nocheydiaturismo.com/paquetes?destino=Esquel%20y%20Campo%20de%20Tulipanes' },
-            { name: 'Europa Turística', url: 'https://nocheydiaturismo.com/paquetes?categoria=europa' },
-            { name: 'Florianópolis', url: 'https://nocheydiaturismo.com/paquetes?destino=Florian%C3%B3polis' },
-            { name: 'Glaciares y Chaltén', url: 'https://nocheydiaturismo.com/paquetes?destino=Glaciares%20y%20Chalt%C3%A9n' },
-            { name: 'Gramado - Canela', url: 'https://nocheydiaturismo.com/paquetes?destino=Gramado%20-%20Canela' },
-            { name: 'Jujuy y Humahuaca', url: 'https://nocheydiaturismo.com/paquetes?destino=Jujuy%20y%20Humahuaca' },
-            { name: 'La Falda', url: 'https://nocheydiaturismo.com/paquetes?destino=La%20Falda' },
-            { name: 'Maceio', url: 'https://nocheydiaturismo.com/paquetes?destino=Maceio' },
-            { name: 'Maceio y Maragogi', url: 'https://nocheydiaturismo.com/paquetes?destino=Maceio%20y%20Maragogi' },
-            { name: 'Mar de Ajó', url: 'https://nocheydiaturismo.com/paquetes?destino=Mar%20de%20Aj%C3%B3' },
-            { name: 'Mar del Plata', url: 'https://nocheydiaturismo.com/paquetes?destino=Mar%20del%20Plata' },
-            { name: 'Mar del Plata con Tandil', url: 'https://nocheydiaturismo.com/paquetes?destino=Mar%20del%20Plata%20con%20Tandil' },
-            { name: 'Maragogi', url: 'https://nocheydiaturismo.com/paquetes?destino=Maragogi' },
-            { name: 'Mendoza - San Rafael', url: 'https://nocheydiaturismo.com/paquetes?destino=Mendoza%20-%20San%20Rafael' },
-            { name: 'Mendoza con Termas de Cacheuta', url: 'https://nocheydiaturismo.com/paquetes?destino=Mendoza%20con%20Termas%20de%20Cacheuta' },
-            { name: 'Merlo', url: 'https://nocheydiaturismo.com/paquetes?destino=Merlo' },
-            { name: 'Natal y Pipa', url: 'https://nocheydiaturismo.com/paquetes?destino=Natal%20y%20Pipa' },
-            { name: 'Norte Argentino con Jujuy', url: 'https://nocheydiaturismo.com/paquetes?destino=Norte%20Argentino%20con%20Jujuy' },
-            { name: 'Porto Seguro y Arraial D\'Ajuda', url: 'https://nocheydiaturismo.com/paquetes?destino=Porto%20Seguro%20y%20Arraial%20D%27Ajuda' },
-            { name: 'Puerto Madryn', url: 'https://nocheydiaturismo.com/paquetes?destino=Puerto%20Madryn' },
-            { name: 'Ruta 40 al Sur', url: 'https://nocheydiaturismo.com/paquetes?destino=Ruta%2040%20al%20Sur' },
-            { name: 'Salta y Cafayate', url: 'https://nocheydiaturismo.com/paquetes?destino=Salta%20y%20Cafayate' },
-            { name: 'San Bernardo', url: 'https://nocheydiaturismo.com/paquetes?destino=San%20Bernardo' },
-            { name: 'San Juan', url: 'https://nocheydiaturismo.com/paquetes?destino=San%20Juan' },
-            { name: 'San Juan y Calingasta', url: 'https://nocheydiaturismo.com/paquetes?destino=San%20Juan%20y%20Calingasta' },
-            { name: 'San Luis y Sierra de las Quijadas y La Carolina', url: 'https://nocheydiaturismo.com/paquetes?destino=San%20Luis%20y%20Sierra%20de%20las%20Quijadas%20y%20La%20Carolina' },
-            { name: 'San Martín con Esquel', url: 'https://nocheydiaturismo.com/paquetes?destino=San%20Mart%C3%ADn%20con%20Esquel' },
-            { name: 'San Martín de los Andes', url: 'https://nocheydiaturismo.com/paquetes?destino=San%20Mart%C3%ADn%20de%20los%20Andes' },
-            { name: 'San Rafael y Reyunos', url: 'https://nocheydiaturismo.com/paquetes?destino=San%20Rafael%20y%20Reyunos' },
-            { name: 'Talampaya - Valle de la Luna y Sierra de las Quijadas', url: 'https://nocheydiaturismo.com/paquetes?destino=Talampaya%20-%20Valle%20de%20la%20Luna%20y%20Sierra%20de%20las%20Quijadas' },
-            { name: 'Talampaya y Valle de la Luna', url: 'https://nocheydiaturismo.com/paquetes?destino=Talampaya%20y%20Valle%20de%20la%20Luna' },
-            { name: 'Termas de Federación', url: 'https://nocheydiaturismo.com/paquetes?destino=Termas%20de%20Federaci%C3%B3n' },
-            { name: 'Termas de Río Hondo', url: 'https://nocheydiaturismo.com/paquetes?destino=Termas%20de%20R%C3%ADo%20Hondo' },
-            { name: 'Ushuaia', url: 'https://nocheydiaturismo.com/paquetes?destino=Ushuaia' },
-            { name: 'Villa Carlos Paz', url: 'https://nocheydiaturismo.com/paquetes?destino=Villa%20Carlos%20Paz' },
-            { name: 'Villa Gesell', url: 'https://nocheydiaturismo.com/paquetes?destino=Villa%20Gesell' },
-            { name: 'Villa Giardino', url: 'https://nocheydiaturismo.com/paquetes?destino=Villa%20Giardino' }
-        ];
+const CONFIG = {
+    // URL para cargar destinos desde Google Sheets
+    SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbwYq8AP2a99FSn3VEFSTXpR5MuHJrRSjciIAZ5iJS7vdAY-rMKWAkFJmLlFN0P15pW3Dg/exec',
 
-        const destinationsContainer = document.getElementById('destinations-list');
+    // URL independiente para enviar consultas del formulario de contacto
+    CONTACT_SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbyHO5T8QSrCpE1XRdcoZ7ef1VLhoz6hug377tfi1yohgeSVQuUB_PyWkWJ5YtfES4LD/exec',
 
-        if (destinationsContainer) {
-            destinationsContainer.innerHTML = destinations.map((destination, index) => {
-                const price = `Desde $${(1299 + index * 180).toLocaleString('es-AR')}`;
-                const image = `https://source.unsplash.com/featured/1200x800/?${encodeURIComponent(destination.name)}`;
-                const whatsappMessage = encodeURIComponent(`Hola, quiero consultar por el destino ${destination.name}.`);
-                const whatsappUrl = `https://wa.me/5491139020871?text=${whatsappMessage}`;
+    // Cada cuánto se recargan los datos de la planilla (en milisegundos)
+    // 60000 = 1 minuto | 300000 = 5 minutos
+    INTERVALO_ACTUALIZACION: 60000,
 
-                return `
-                    <a class="destination-card" href="${whatsappUrl}" target="_blank" rel="noopener noreferrer">
-                        <img class="destination-img" src="${image}" alt="${destination.name}">
-                        <div class="destination-info">
-                            <span class="destination-badge">Paquetes</span>
-                            <h3>${destination.name}</h3>
-                            <p>Paquetes completos para disfrutar de ${destination.name} con alojamiento, traslados y experiencias inolvidables.</p>
-                            <div class="price">${price}</div>
-                        </div>
-                    </a>
-                `;
-            }).join('');
+    // Número de WhatsApp para las consultas (formato internacional sin +)
+    WHATSAPP_NUMERO: '5491139020871'
+};
+
+// Datos de respaldo: se muestran solo si no se puede conectar al Sheet
+const DESTINOS_RESPALDO = [
+    { nombre: 'Bariloche', precio: '150000', descripcion: 'Paquetes completos con alojamiento, traslados y experiencias inolvidables.', imagen: '', url: '', badge: 'Paquetes' },
+    { nombre: 'Cataratas del Iguazú', precio: '98500', descripcion: 'Paquetes completos con alojamiento, traslados y experiencias inolvidables.', imagen: '', url: '', badge: 'Paquetes' },
+    { nombre: 'Ushuaia', precio: 'Consultar', descripcion: 'Paquetes completos con alojamiento, traslados y experiencias inolvidables.', imagen: '', url: '', badge: 'Paquetes' },
+    { nombre: 'Florianópolis', precio: '210000', descripcion: 'Paquetes completos con alojamiento, traslados y experiencias inolvidables.', imagen: '', url: '', badge: 'Paquetes' }
+];
+
+let ultimosDatosJSON = ''; // Para re-renderizar solo cuando los datos cambian
+
+/* ------------------------------------------------------------
+   Utilidades
+   ------------------------------------------------------------ */
+
+// Evita que el contenido del Sheet rompa el HTML (seguridad)
+function escaparHTML(texto) {
+    const div = document.createElement('div');
+    div.textContent = texto;
+    return div.innerHTML;
+}
+
+// Formatea el precio: número -> "Desde $150.000" | texto -> tal cual
+function formatearPrecio(precio) {
+    if (!precio) return 'Consultar';
+    const numero = Number(String(precio).replace(/[^\d.,-]/g, '').replace(',', '.'));
+    if (!isNaN(numero) && numero > 0) {
+        return `Desde $${numero.toLocaleString('es-AR')}`;
+    }
+    return escaparHTML(precio);
+}
+
+function normalizarTexto(texto) {
+    return texto == null ? '' : String(texto).trim();
+}
+
+function obtenerValor(row, claves) {
+    if (!row || typeof row !== 'object') return '';
+
+    const normalizarClave = (valor) => normalizarTexto(valor)
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9]+/g, '');
+
+    const mapaClaves = new Map();
+    Object.keys(row).forEach(key => {
+        mapaClaves.set(normalizarClave(key), row[key]);
+    });
+
+    for (const clave of claves) {
+        const claveNormalizada = normalizarClave(clave);
+        const valor = mapaClaves.get(claveNormalizada);
+        if (valor !== null && valor !== undefined && normalizarTexto(valor) !== '') {
+            return normalizarTexto(valor);
+        }
+    }
+
+    for (const clave of claves) {
+        const claveNormalizada = normalizarClave(clave);
+        for (const [key, valor] of mapaClaves.entries()) {
+            if (key.includes(claveNormalizada) || claveNormalizada.includes(key)) {
+                if (valor !== null && valor !== undefined && normalizarTexto(valor) !== '') {
+                    return normalizarTexto(valor);
+                }
+            }
+        }
+    }
+
+    return '';
+}
+
+function mapearViajeDesdeFila(row) {
+    const nombre = obtenerValor(row, ['nombre', 'destino', 'titulo', 'title', 'viaje', 'nombre del destino', 'destino de interes', 'destinointeres']);
+    const precio = obtenerValor(row, ['precio', 'precio desde', 'valor', 'tarifa', 'costo', 'price', 'cost']);
+    const descripcion = obtenerValor(row, ['descripcion', 'detalle', 'descripcion del paquete', 'observaciones', 'description']);
+    const imagen = obtenerValor(row, ['imagen', 'img', 'foto', 'url imagen', 'image']);
+    const url = obtenerValor(row, ['url', 'link', 'enlace', 'whatsapp', 'href']);
+    const badge = obtenerValor(row, ['badge', 'categoria', 'tipo', 'paquete', 'category']);
+
+    return {
+        nombre: nombre || 'Sin nombre',
+        precio: precio || '',
+        descripcion: descripcion || `Paquetes completos para disfrutar de ${nombre || 'este destino'}`,
+        imagen: imagen || '',
+        url: url || '',
+        badge: badge || 'Paquetes'
+    };
+}
+
+function normalizarViajes(resultado) {
+    if (resultado == null) return [];
+
+    if (typeof resultado === 'string') {
+        try {
+            return normalizarViajes(JSON.parse(resultado));
+        } catch (error) {
+            return [];
+        }
+    }
+
+    if (Array.isArray(resultado)) {
+        if (resultado.length && Array.isArray(resultado[0]) && !resultado[0].every(item => typeof item === 'string' && item.length < 100)) {
+            return [];
         }
 
-        // Navegación suave
-        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-            anchor.addEventListener('click', function (e) {
-                e.preventDefault();
-                const target = document.querySelector(this.getAttribute('href'));
-                if (target) {
-                    target.scrollIntoView({
-                        behavior: 'smooth',
-                        block: 'start'
+        if (resultado.length && Array.isArray(resultado[0])) {
+            const [encabezados, ...filas] = resultado;
+            return filas
+                .map(fila => {
+                    const objeto = {};
+                    encabezados.forEach((encabezado, index) => {
+                        objeto[encabezado] = fila[index];
                     });
-                }
+                    return mapearViajeDesdeFila(objeto);
+                })
+                .filter(v => v.nombre && v.nombre !== 'Sin nombre');
+        }
+
+        return resultado.map(item => {
+            if (item && typeof item === 'object' && !Array.isArray(item)) {
+                return mapearViajeDesdeFila(item);
+            }
+            return { nombre: String(item), precio: '', descripcion: '', imagen: '', url: '', badge: 'Paquetes' };
+        }).filter(v => v.nombre && v.nombre !== 'Sin nombre');
+    }
+
+    if (resultado && typeof resultado === 'object') {
+        const claves = ['data', 'rows', 'values', 'destinos', 'viajes', 'result', 'items', 'records'];
+        for (const clave of claves) {
+            if (Array.isArray(resultado[clave])) {
+                return normalizarViajes(resultado[clave]);
+            }
+        }
+
+        if (resultado.status === 'success' || resultado.status === 'ok' || resultado.success === true) {
+            const data = resultado.data || resultado.rows || resultado.values || resultado.destinos || resultado.viajes;
+            if (Array.isArray(data)) {
+                return normalizarViajes(data);
+            }
+        }
+
+        const primerValor = Object.values(resultado).find(valor => Array.isArray(valor));
+        if (primerValor) {
+            return normalizarViajes(primerValor);
+        }
+
+        const item = mapearViajeDesdeFila(resultado);
+        return item.nombre && item.nombre !== 'Sin nombre' ? [item] : [];
+    }
+
+    return [];
+}
+
+// Convierte links de Google Drive a URLs de imagen directas.
+// ⚠️ El archivo de Drive debe estar compartido como "Cualquier persona
+//    con el enlace" (Compartir > Acceso general), si no, no carga.
+function convertirLinkDrive(url) {
+    if (!url.includes('drive.google.com') && !url.includes('docs.google.com')) {
+        return url;
+    }
+    // Formatos admitidos:
+    //   https://drive.google.com/file/d/ID_DEL_ARCHIVO/view?usp=sharing
+    //   https://drive.google.com/open?id=ID_DEL_ARCHIVO
+    //   https://drive.google.com/uc?export=view&id=ID_DEL_ARCHIVO
+    let id = null;
+    const matchArchivo = url.match(/\/file\/d\/([\w-]+)/);
+    const matchId = url.match(/[?&]id=([\w-]+)/);
+    if (matchArchivo) id = matchArchivo[1];
+    else if (matchId) id = matchId[1];
+    // lh3.googleusercontent.com es el CDN de Google que sí permite <img>
+    return id ? `https://lh3.googleusercontent.com/d/${id}` : url;
+}
+
+// Imagen genérica de respaldo para cuando no hay foto (o falla la carga)
+function imagenRespaldo(nombre) {
+    // Se eliminan las comillas simples para poder usarla dentro del onerror del <img>
+    const seed = encodeURIComponent(nombre).replace(/'/g, '%27');
+    return `https://picsum.photos/seed/${seed}/1200/800`;
+}
+
+// Imagen del viaje o una genérica si no hay
+function obtenerImagen(viaje) {
+    if (viaje.imagen && viaje.imagen.startsWith('http')) {
+        return convertirLinkDrive(viaje.imagen.trim());
+    }
+    return imagenRespaldo(viaje.nombre);
+}
+
+// Link de la tarjeta: URL propia del Sheet o WhatsApp con consulta
+function obtenerLink(viaje) {
+    if (viaje.url && viaje.url.startsWith('http')) {
+        return viaje.url;
+    }
+    const mensaje = encodeURIComponent(`Hola, quiero consultar por el destino ${viaje.nombre}.`);
+    return `https://wa.me/${CONFIG.WHATSAPP_NUMERO}?text=${mensaje}`;
+}
+
+/* ------------------------------------------------------------
+   Renderizado de tarjetas
+   ------------------------------------------------------------ */
+function renderizarViajes(viajes) {
+    const contenedor = document.getElementById('destinations-list');
+    if (!contenedor) return;
+
+    contenedor.innerHTML = viajes.map(viaje => {
+        const nombre = escaparHTML(viaje.nombre);
+        const descripcion = viaje.descripcion
+            ? escaparHTML(viaje.descripcion)
+            : `Paquetes completos para disfrutar de ${nombre} con alojamiento, traslados y experiencias inolvidables.`;
+        const badge = escaparHTML(viaje.badge || 'Paquetes');
+
+        return `
+            <a class="destination-card" href="${obtenerLink(viaje)}" target="_blank" rel="noopener noreferrer">
+                <img class="destination-img" src="${escaparHTML(obtenerImagen(viaje))}" alt="${nombre}" loading="lazy" onerror="this.onerror=null;this.src='${imagenRespaldo(viaje.nombre)}';">
+                <div class="destination-info">
+                    <span class="destination-badge">${badge}</span>
+                    <h3>${nombre}</h3>
+                    <p>${descripcion}</p>
+                    <div class="price">${formatearPrecio(viaje.precio)}</div>
+                </div>
+            </a>
+        `;
+    }).join('');
+}
+
+/* ------------------------------------------------------------
+   Carga de datos desde Google Sheets
+   ------------------------------------------------------------ */
+async function cargarViajes() {
+    const contenedor = document.getElementById('destinations-list');
+    if (!contenedor) return;
+
+    // Si la URL no está configurada o es claramente un placeholder, mostrar respaldo con aviso
+    if (!CONFIG.SCRIPT_URL || CONFIG.SCRIPT_URL.includes('PEGAR_AQUI') || !CONFIG.SCRIPT_URL.includes('/exec')) {
+        console.warn('⚠️ Falta configurar SCRIPT_URL en index.js. Mostrando destinos de respaldo.');
+        renderizarViajes(DESTINOS_RESPALDO);
+        return;
+    }
+
+    try {
+        // El parámetro t evita que el navegador guarde datos viejos en caché
+        const respuesta = await fetch(`${CONFIG.SCRIPT_URL}?t=${Date.now()}`);
+        const texto = await respuesta.text();
+        console.log('Respuesta cruda del Google Sheet:', texto);
+
+        let resultado;
+        try {
+            resultado = JSON.parse(texto);
+        } catch (_) {
+            resultado = { data: [] };
+        }
+
+        const viajes = normalizarViajes(resultado);
+        if (!viajes.length) {
+            throw new Error(resultado.mensaje || resultado.message || 'No se encontraron destinos en la respuesta del Google Sheet.');
+        }
+
+        // Solo re-renderizar si los datos cambiaron (evita parpadeos)
+        const datosJSON = JSON.stringify(viajes);
+        if (datosJSON !== ultimosDatosJSON) {
+            ultimosDatosJSON = datosJSON;
+            renderizarViajes(viajes);
+            console.log(`✅ Destinos actualizados desde Google Sheets (${viajes.length} viajes) - ${new Date().toLocaleTimeString('es-AR')}`);
+        }
+
+    } catch (error) {
+        console.error('❌ Error al cargar los viajes:', error);
+        // Si es la primera carga y falla, mostrar datos de respaldo
+        if (!ultimosDatosJSON) {
+            renderizarViajes(DESTINOS_RESPALDO);
+        }
+    }
+}
+
+// Carga inicial + actualización automática periódica
+cargarViajes();
+setInterval(cargarViajes, CONFIG.INTERVALO_ACTUALIZACION);
+/* ------------------------------------------------------------
+   Navegación suave
+   ------------------------------------------------------------ */
+document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+    anchor.addEventListener('click', function (e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) {
+            target.scrollIntoView({
+                behavior: 'smooth',
+                block: 'start'
             });
-        });
+        }
+    });
+});
 
-        // Envío del formulario a Google Sheets
-        const form = document.querySelector('.contact-form');
-        const submitButton = form.querySelector('button[type="submit"]');
-        const originalButtonText = submitButton.textContent;
+/* ------------------------------------------------------------
+   Envío del formulario de contacto a Google Sheets
+   ------------------------------------------------------------ */
+const contactForm = document.getElementById('contact-form');
 
-        form.addEventListener('submit', async function(e) {
-            e.preventDefault();
-            
-            // Cambiar el botón a estado de carga
+if (contactForm) {
+    const submitButton = contactForm.querySelector('button[type="submit"]');
+    const originalButtonText = submitButton ? submitButton.textContent : 'Enviar Consulta';
+
+    contactForm.addEventListener('submit', async function (e) {
+        e.preventDefault();
+
+        if (submitButton) {
             submitButton.disabled = true;
             submitButton.textContent = 'Enviando...';
             submitButton.style.opacity = '0.7';
-            
-            // Recopilar datos del formulario
-            const formData = new FormData(form);
-            const data = {
-                nombre: formData.get('name'),
-                email: formData.get('email'),
-                telefono: formData.get('phone'),
-                destino: formData.get('destination'),
-                mensaje: formData.get('message'),
-                fecha: new Date().toLocaleString('es-AR')
-            };
-            
-            // URL de tu Google Apps Script Web App
-            // REEMPLAZA ESTA URL con la URL de tu script después de desplegarlo
-            const scriptURL = 'TU_URL_DE_GOOGLE_APPS_SCRIPT_AQUI';
-            
-            try {
-                const response = await fetch(scriptURL, {
-                    method: 'POST',
-                    mode: 'no-cors',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
-                    body: JSON.stringify(data)
-                });
-                
-                // Mostrar mensaje de éxito
-                alert('¡Gracias por tu consulta! Nos pondremos en contacto contigo pronto.');
-                form.reset();
-                
-            } catch (error) {
-                console.error('Error:', error);
-                alert('Hubo un error al enviar el formulario. Por favor, intenta nuevamente.');
-            } finally {
-                // Restaurar el botón
+        }
+
+        const formData = new FormData(contactForm);
+        const data = {
+            nombre: formData.get('name'),
+            email: formData.get('email'),
+            telefono: formData.get('phone'),
+            destino: formData.get('destination'),
+            mensaje: formData.get('message'),
+            fecha: new Date().toLocaleString('es-AR')
+        };
+
+        console.log('📤 Enviando datos del formulario:', data);
+        console.log('🌐 URL de la Web App:', CONFIG.CONTACT_SCRIPT_URL || CONFIG.SCRIPT_URL);
+
+        try {
+            const respuesta = await fetch(CONFIG.CONTACT_SCRIPT_URL || CONFIG.SCRIPT_URL, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(data),
+                mode: 'no-cors'
+            });
+
+            console.log('📨 Respuesta enviada (modo no-cors):', respuesta);
+
+            // En modo no-cors no podemos leer la respuesta, así que asumimos éxito si no hay error
+            alert('¡Gracias por tu consulta! Nos pondremos en contacto contigo pronto.');
+            contactForm.reset();
+
+        } catch (error) {
+            console.error('❌ Error al enviar el formulario:', error.message);
+            console.error('Detalles completos:', error);
+            alert(`Hubo un error:\n\n${error.message}\n\nRevisa la consola para más detalles.`);
+        } finally {
+            if (submitButton) {
                 submitButton.disabled = false;
                 submitButton.textContent = originalButtonText;
                 submitButton.style.opacity = '1';
             }
-        });
-    
+        }
+    });
+}

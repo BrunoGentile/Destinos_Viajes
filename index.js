@@ -213,12 +213,11 @@ function obtenerImagen(viaje) {
     return imagenRespaldo(viaje.nombre);
 }
 
-// Link de la tarjeta: URL propia del Sheet o WhatsApp con consulta
+// Link de la tarjeta: siempre WhatsApp con el destino elegido
 function obtenerLink(viaje) {
-    if (viaje.url && viaje.url.startsWith('http')) {
-        return viaje.url;
-    }
-    const mensaje = encodeURIComponent(`Hola, quiero consultar por el destino ${viaje.nombre}.`);
+    const rawDestino = viaje.nombre && String(viaje.nombre).trim() ? String(viaje.nombre).trim() : 'este destino';
+    const destino = rawDestino.replace(/^\s*Hola.*info.*?\s*/i, '').trim();
+    const mensaje = encodeURIComponent(`Hola quiero más info ${destino}`);
     return `https://wa.me/${CONFIG.WHATSAPP_NUMERO}?text=${mensaje}`;
 }
 

@@ -15,15 +15,15 @@
 - destination (string)
 - region (string)
 - country (string)
-- departure_month (number) - 1-12
+- departure_month (number|string|null) - 1-12 o nombre en español ("Enero"...). Los importadores actuales mezclan ambos formatos; usar `numeroMes()` para filtrar/ordenar.
 - departure_year (number)
 - departure_date (string) - ISO o formato legible si disponible
 - duration_days (number)
 - duration_nights (number)
 - transport (string) - bus|avion|crucero|otro
-- price (number) - valor numérico cuando posible
-- currency (string) - ARS|USD|EUR|otra
-- price_basis (string) - por persona|por pareja|otra
+- price (number|null) - valor numérico cuando la fuente lo publica; si no, `null` y la UI muestra "Consultar"
+- currency (string|null) - ARS|USD|EUR|otra; `null` cuando la fuente no declara moneda (no inferir en aéreos de Oeste)
+- price_basis (string|null) - por persona|por pareja|otra; `null` cuando la fuente no declara la base
 - taxes_fees_note (string)
 - hotel (string)
 - meals (string) - desayuno|media pensión|pensión completa|todo incluido

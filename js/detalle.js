@@ -1,4 +1,4 @@
-import { escaparHTML, formatearPrecio, mesNombre, urlWhatsApp, normalizarTexto } from './utils.js';
+import { escaparHTML, formatearPrecio, mesNombre, urlWhatsApp, normalizarTexto } from './utils.js?v=2';
 
 const PROMOTIONS_PATH = 'data/promotions.json';
 const AGENCIES_PATH = 'data/agencies.json';

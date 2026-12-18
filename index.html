@@ -34,12 +34,16 @@
 
     <section id="destinos" class="section">
         <h2 class="section-title">Destinos y Paquetes</h2>
-        <p style="text-align: center; margin-bottom: 2rem;">Descubrí promociones de distintas agencias en un solo comparador</p>
-        <div style="text-align: center; margin-bottom: 2rem;">
+        <p class="destinos-info">Promociones verificables de distintas agencias en un solo lugar</p>
+        <div class="destinos-acciones">
             <a href="catalogo.html" class="cta-button">Ver Catálogo Completo</a>
-            <a href="comparador.html" class="cta-button" style="background: #000; margin-left: 0.5rem;">Comparar Paquetes</a>
+            <a href="comparador.html" class="cta-button cta-button-negro">Comparar Paquetes</a>
         </div>
+        <p class="destinos-contador" id="destinos-info">Cargando catálogo...</p>
         <div class="destinations" id="destinations-list"></div>
+        <div class="destinos-acciones destinos-acciones-inferior">
+            <button id="btnVerMas" class="cta-button" style="display: none;">Ver más promociones</button>
+        </div>
     </section>
 
     <section id="servicios" class="section features">
@@ -105,7 +109,7 @@
         </p>
         <p style="margin-top: 1rem;">© 2024-2026 Destinos y Viajes. Todos los derechos reservados.</p>
     </footer>
-    <script src="index.js"></script>
+    <script type="module" src="index.js"></script>
 </body>
 </html>
 

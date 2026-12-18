@@ -1,98 +1,149 @@
 /* ============================================================
-   DESTINOS Y VIAJES - Carga de viajes desde Google Sheets
-   ============================================================
-   1. Desplegá el archivo google-apps-script.gs como Web App
-      (ver INSTRUCCIONES.md).
-   2. Pegá la URL que te da Google (termina en /exec) abajo
-      en SCRIPT_URL.
-   3. La página se actualizará sola cada INTERVALO_ACTUALIZACION
-      milisegundos con los datos de tu planilla.
-   ============================================================ 
-   AKfycbwkj5Jy4ab-J_tpEdFJuMbxwi7SCdyOi2NUIGd-AOxexerPURVlFwIRvmjt_kV1fix8OQ*/
+   DESTINOS Y VIAJES - Home
+   Fuente principal: data/promotions.json + data/agencies.json
+   (mismo catálogo que catálogo.html, detalle.html y comparador.html)
+
+   Opcional: si querés volver a alimentar la home desde tu propia
+   Google Sheet, pegá la URL /exec en CONFIG.SHEETS_URL. Si está
+   vacía o falla, se usa el catálogo local verificable.
+   ============================================================ */
+
+import { escaparHTML, normalizarTexto, formatearPrecio, mesNombre, urlWhatsApp } from './js/utils.js?v=2';
 
 const CONFIG = {
-    // URL para cargar destinos desde Google Sheets
-    SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbwYq8AP2a99FSn3VEFSTXpR5MuHJrRSjciIAZ5iJS7vdAY-rMKWAkFJmLlFN0P15pW3Dg/exec',
+    // Opcional: URL de tu propio Web App de Apps Script (termina en /exec).
+    // Vacío = usar data/promotions.json (recomendado, sin planilla hardcodeada).
+    SHEETS_URL: '',
 
-    // URL independiente para enviar consultas del formulario de contacto
+    // URL independiente para el formulario de contacto.
     CONTACT_SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbyHO5T8QSrCpE1XRdcoZ7ef1VLhoz6hug377tfi1yohgeSVQuUB_PyWkWJ5YtfES4LD/exec',
 
-    // Cada cuánto se recargan los datos de la planilla (en milisegundos)
-    // 60000 = 1 minuto | 300000 = 5 minutos
-    INTERVALO_ACTUALIZACION: 60000,
-
-    // Número de WhatsApp para las consultas (formato internacional sin +)
+    INTERVALO_ACTUALIZACION: 300000,
+    TAMANO_PAGINA: 12,
+    PROMOS_POR_AGENCIA: 3,
     WHATSAPP_NUMERO: '5491139020871'
 };
 
-// Datos de respaldo: se muestran solo si no se puede conectar al Sheet
-const DESTINOS_RESPALDO = [
-    { nombre: 'Bariloche', precio: '150000', descripcion: 'Paquetes completos con alojamiento, traslados y experiencias inolvidables.', imagen: '', url: '', badge: 'Paquetes' },
-    { nombre: 'Cataratas del Iguazú', precio: '98500', descripcion: 'Paquetes completos con alojamiento, traslados y experiencias inolvidables.', imagen: '', url: '', badge: 'Paquetes' },
-    { nombre: 'Ushuaia', precio: 'Consultar', descripcion: 'Paquetes completos con alojamiento, traslados y experiencias inolvidables.', imagen: '', url: '', badge: 'Paquetes' },
-    { nombre: 'Florianópolis', precio: '210000', descripcion: 'Paquetes completos con alojamiento, traslados y experiencias inolvidables.', imagen: '', url: '', badge: 'Paquetes' }
-];
+const RUTAS = {
+    promociones: 'data/promotions.json',
+    agencias: 'data/agencies.json'
+};
 
-let ultimosDatosJSON = ''; // Para re-renderizar solo cuando los datos cambian
+let catalogo = [];
+let agencias = [];
+let indiceMostrado = 0;
+let ultimosDatosJSON = '';
 
 /* ------------------------------------------------------------
    Utilidades
    ------------------------------------------------------------ */
 
-// Evita que el contenido del Sheet rompa el HTML (seguridad)
-function escaparHTML(texto) {
-    const div = document.createElement('div');
-    div.textContent = texto;
-    return div.innerHTML;
-}
-
-// Formatea el precio: número -> "Desde $150.000" | texto -> tal cual
-function formatearPrecio(precio) {
-    if (!precio) return 'Consultar';
-    const numero = Number(String(precio).replace(/[^\d.,-]/g, '').replace(',', '.'));
-    if (!isNaN(numero) && numero > 0) {
-        return `Desde $${numero.toLocaleString('es-AR')}`;
+function urlSegura(url) {
+    const texto = normalizarTexto(url);
+    if (!texto) return '#';
+    try {
+        const absoluta = new URL(texto, window.location.href);
+        return ['http:', 'https:'].includes(absoluta.protocol) ? absoluta.href : '#';
+    } catch (error) {
+        return '#';
     }
-    return escaparHTML(precio);
 }
 
-function normalizarTexto(texto) {
-    return texto == null ? '' : String(texto).trim();
+function formatearFechaCorta(iso) {
+    if (!iso) return '';
+    const fecha = new Date(iso);
+    return isNaN(fecha.getTime()) ? '' : fecha.toLocaleDateString('es-AR');
 }
+
+function fechaSalida(p) {
+    if (p.departure_date) {
+        const partes = String(p.departure_date).split('-').map(Number);
+        if (partes.length === 3 && partes.every(n => !isNaN(n))) {
+            const [anio, mes, dia] = partes;
+            return `${String(dia).padStart(2, '0')}/${String(mes).padStart(2, '0')}/${anio}`;
+        }
+    }
+    const mes = mesNombre(p.departure_month);
+    if (mes) return `${mes}${p.departure_year ? ' ' + p.departure_year : ''}`;
+    return '';
+}
+
+function duracionTexto(p) {
+    const dias = Number(p.duration_days) || 0;
+    const noches = Number(p.duration_nights) || 0;
+    if (!dias && !noches) return '';
+    if (dias && noches) return `${dias} días / ${noches} noches`;
+    if (dias) return `${dias} días`;
+    return `${noches} noches`;
+}
+
+function nombreAgencia(id) {
+    const agencia = agencias.find(a => a.id === id);
+    return agencia ? agencia.name : 'Agencia no identificada';
+}
+
+function imagenRespaldo(nombre) {
+    const seed = encodeURIComponent(nombre || 'destino').replace(/'/g, '%27');
+    return `https://picsum.photos/seed/${seed}/1200/800`;
+}
+
+// Convierte links de Google Drive a URLs de imagen directas (solo para Sheets opcional).
+function convertirLinkDrive(url) {
+    const texto = normalizarTexto(url);
+    if (!texto || (!texto.includes('drive.google.com') && !texto.includes('docs.google.com'))) {
+        return texto;
+    }
+    const matchArchivo = texto.match(/\/file\/d\/([\w-]+)/);
+    const matchId = texto.match(/[?&]id=([\w-]+)/);
+    const id = matchArchivo ? matchArchivo[1] : (matchId ? matchId[1] : null);
+    return id ? `https://lh3.googleusercontent.com/d/${id}` : texto;
+}
+
+function obtenerImagen(viaje) {
+    const imagen = normalizarTexto(viaje.imagen);
+    if (imagen.startsWith('http')) return urlSegura(convertirLinkDrive(imagen));
+    return imagenRespaldo(viaje.nombre);
+}
+
+function obtenerLink(viaje) {
+    if (normalizarTexto(viaje.url)) return urlSegura(viaje.url);
+    const destino = normalizarTexto(viaje.nombre) || 'este destino';
+    const mensaje = encodeURIComponent(`Hola quiero más info ${destino}`);
+    return `https://wa.me/${CONFIG.WHATSAPP_NUMERO}?text=${mensaje}`;
+}
+
+/* ------------------------------------------------------------
+   Normalización (Sheets opcional)
+   ------------------------------------------------------------ */
 
 function obtenerValor(row, claves) {
     if (!row || typeof row !== 'object') return '';
 
-    const normalizarClave = (valor) => normalizarTexto(valor)
+    const normalizarClave = valor => normalizarTexto(valor)
         .toLowerCase()
         .normalize('NFD')
         .replace(/[\u0300-\u036f]/g, '')
         .replace(/[^a-z0-9]+/g, '');
 
     const mapaClaves = new Map();
-    Object.keys(row).forEach(key => {
-        mapaClaves.set(normalizarClave(key), row[key]);
-    });
+    Object.keys(row).forEach(key => mapaClaves.set(normalizarClave(key), row[key]));
 
     for (const clave of claves) {
-        const claveNormalizada = normalizarClave(clave);
-        const valor = mapaClaves.get(claveNormalizada);
+        const normalizada = normalizarClave(clave);
+        const valor = mapaClaves.get(normalizada);
         if (valor !== null && valor !== undefined && normalizarTexto(valor) !== '') {
             return normalizarTexto(valor);
         }
     }
 
     for (const clave of claves) {
-        const claveNormalizada = normalizarClave(clave);
+        const normalizada = normalizarClave(clave);
         for (const [key, valor] of mapaClaves.entries()) {
-            if (key.includes(claveNormalizada) || claveNormalizada.includes(key)) {
-                if (valor !== null && valor !== undefined && normalizarTexto(valor) !== '') {
-                    return normalizarTexto(valor);
-                }
+            if ((key.includes(normalizada) || normalizada.includes(key)) && normalizarTexto(valor)) {
+                return normalizarTexto(valor);
             }
         }
     }
-
     return '';
 }
 
@@ -106,11 +157,13 @@ function mapearViajeDesdeFila(row) {
 
     return {
         nombre: nombre || 'Sin nombre',
-        precio: precio || '',
-        descripcion: descripcion || `Paquetes completos para disfrutar de ${nombre || 'este destino'}`,
-        imagen: imagen || '',
-        url: url || '',
-        badge: badge || 'Paquetes'
+        precio,
+        descripcion,
+        imagen,
+        url,
+        badge: badge || 'Paquetes',
+        whatsapp: url && url.includes('wa.me') ? urlSegura(url) : '',
+        esDeSheet: true
     };
 }
 
@@ -129,48 +182,34 @@ function normalizarViajes(resultado) {
         if (resultado.length && Array.isArray(resultado[0]) && !resultado[0].every(item => typeof item === 'string' && item.length < 100)) {
             return [];
         }
-
         if (resultado.length && Array.isArray(resultado[0])) {
             const [encabezados, ...filas] = resultado;
             return filas
                 .map(fila => {
                     const objeto = {};
-                    encabezados.forEach((encabezado, index) => {
-                        objeto[encabezado] = fila[index];
-                    });
+                    encabezados.forEach((encabezado, index) => { objeto[encabezado] = fila[index]; });
                     return mapearViajeDesdeFila(objeto);
                 })
                 .filter(v => v.nombre && v.nombre !== 'Sin nombre');
         }
-
-        return resultado.map(item => {
-            if (item && typeof item === 'object' && !Array.isArray(item)) {
-                return mapearViajeDesdeFila(item);
-            }
-            return { nombre: String(item), precio: '', descripcion: '', imagen: '', url: '', badge: 'Paquetes' };
-        }).filter(v => v.nombre && v.nombre !== 'Sin nombre');
+        return resultado
+            .map(item => item && typeof item === 'object' && !Array.isArray(item)
+                ? mapearViajeDesdeFila(item)
+                : { nombre: String(item), precio: '', descripcion: '', imagen: '', url: '', badge: 'Paquetes', esDeSheet: true })
+            .filter(v => v.nombre && v.nombre !== 'Sin nombre');
     }
 
     if (resultado && typeof resultado === 'object') {
         const claves = ['data', 'rows', 'values', 'destinos', 'viajes', 'result', 'items', 'records'];
         for (const clave of claves) {
-            if (Array.isArray(resultado[clave])) {
-                return normalizarViajes(resultado[clave]);
-            }
+            if (Array.isArray(resultado[clave])) return normalizarViajes(resultado[clave]);
         }
-
         if (resultado.status === 'success' || resultado.status === 'ok' || resultado.success === true) {
             const data = resultado.data || resultado.rows || resultado.values || resultado.destinos || resultado.viajes;
-            if (Array.isArray(data)) {
-                return normalizarViajes(data);
-            }
+            if (Array.isArray(data)) return normalizarViajes(data);
         }
-
         const primerValor = Object.values(resultado).find(valor => Array.isArray(valor));
-        if (primerValor) {
-            return normalizarViajes(primerValor);
-        }
-
+        if (primerValor) return normalizarViajes(primerValor);
         const item = mapearViajeDesdeFila(resultado);
         return item.nombre && item.nombre !== 'Sin nombre' ? [item] : [];
     }
@@ -178,153 +217,247 @@ function normalizarViajes(resultado) {
     return [];
 }
 
-// Convierte links de Google Drive a URLs de imagen directas.
-// ⚠️ El archivo de Drive debe estar compartido como "Cualquier persona
-//    con el enlace" (Compartir > Acceso general), si no, no carga.
-function convertirLinkDrive(url) {
-    if (!url.includes('drive.google.com') && !url.includes('docs.google.com')) {
-        return url;
-    }
-    // Formatos admitidos:
-    //   https://drive.google.com/file/d/ID_DEL_ARCHIVO/view?usp=sharing
-    //   https://drive.google.com/open?id=ID_DEL_ARCHIVO
-    //   https://drive.google.com/uc?export=view&id=ID_DEL_ARCHIVO
-    let id = null;
-    const matchArchivo = url.match(/\/file\/d\/([\w-]+)/);
-    const matchId = url.match(/[?&]id=([\w-]+)/);
-    if (matchArchivo) id = matchArchivo[1];
-    else if (matchId) id = matchId[1];
-    // lh3.googleusercontent.com es el CDN de Google que sí permite <img>
-    return id ? `https://lh3.googleusercontent.com/d/${id}` : url;
-}
-
-// Imagen genérica de respaldo para cuando no hay foto (o falla la carga)
-function imagenRespaldo(nombre) {
-    // Se eliminan las comillas simples para poder usarla dentro del onerror del <img>
-    const seed = encodeURIComponent(nombre).replace(/'/g, '%27');
-    return `https://picsum.photos/seed/${seed}/1200/800`;
-}
-
-// Imagen del viaje o una genérica si no hay
-function obtenerImagen(viaje) {
-    if (viaje.imagen && viaje.imagen.startsWith('http')) {
-        return convertirLinkDrive(viaje.imagen.trim());
-    }
-    return imagenRespaldo(viaje.nombre);
-}
-
-// Link de la tarjeta: siempre WhatsApp con el destino elegido
-function obtenerLink(viaje) {
-    const rawDestino = viaje.nombre && String(viaje.nombre).trim() ? String(viaje.nombre).trim() : 'este destino';
-    const destino = rawDestino.replace(/^\s*Hola.*info.*?\s*/i, '').trim();
-    const mensaje = encodeURIComponent(`Hola quiero más info ${destino}`);
-    return `https://wa.me/${CONFIG.WHATSAPP_NUMERO}?text=${mensaje}`;
+async function cargarDesdeSheets() {
+    const respuesta = await fetch(`${CONFIG.SHEETS_URL}?t=${Date.now()}`);
+    if (!respuesta.ok) throw new Error(`Sheet respondió ${respuesta.status}`);
+    return normalizarViajes(await respuesta.text());
 }
 
 /* ------------------------------------------------------------
-   Renderizado de tarjetas
+   Catálogo local -> tarjetas de la home
    ------------------------------------------------------------ */
-function renderizarViajes(viajes) {
-    const contenedor = document.getElementById('destinations-list');
-    if (!contenedor) return;
 
-    contenedor.innerHTML = viajes.map(viaje => {
-        const nombre = escaparHTML(viaje.nombre);
-        const descripcion = viaje.descripcion
-            ? escaparHTML(viaje.descripcion)
-            : `Paquetes completos para disfrutar de ${nombre} con alojamiento, traslados y experiencias inolvidables.`;
-        const badge = escaparHTML(viaje.badge || 'Paquetes');
+async function cargarCatalogoLocal() {
+    const [respProm, respAg] = await Promise.all([
+        fetch(`${RUTAS.promociones}?t=${Date.now()}`),
+        fetch(`${RUTAS.agencias}?t=${Date.now()}`)
+    ]);
+    if (!respProm.ok) throw new Error(`No se pudo cargar ${RUTAS.promociones} (${respProm.status})`);
+    if (!respAg.ok) throw new Error(`No se pudo cargar ${RUTAS.agencias} (${respAg.status})`);
+    return {
+        promociones: await respProm.json(),
+        agencias: await respAg.json()
+    };
+}
 
-        return `
-            <a class="destination-card" href="${obtenerLink(viaje)}" target="_blank" rel="noopener noreferrer">
+function clavePromocion(p) {
+    return p.id || p.source_url || `${p.agency_id || ''}-${p.name || ''}`;
+}
+
+function ordenarPromociones(lista) {
+    return [...lista].sort((a, b) => {
+        const ta = Date.parse(a.last_verified_at || a.updated_at || a.created_at || '') || 0;
+        const tb = Date.parse(b.last_verified_at || b.updated_at || b.created_at || '') || 0;
+        if (ta !== tb) return tb - ta;
+
+        const fa = a.departure_date || '9999-12-31';
+        const fb = b.departure_date || '9999-12-31';
+        if (fa !== fb) return fa.localeCompare(fb);
+
+        return String(b.id || '').localeCompare(String(a.id || ''));
+    });
+}
+
+function prepararCatalogo(promociones, agenciasLocales) {
+    const activas = (promociones || []).filter(p => !p.status || p.status === 'active');
+    const ordenadas = ordenarPromociones(activas);
+    const destacadas = [];
+    const vistas = new Set();
+
+    const agenciasActivas = (agenciasLocales || []).filter(a => a.active !== false);
+    for (const agencia of agenciasActivas) {
+        ordenadas
+            .filter(p => p.agency_id === agencia.id)
+            .slice(0, CONFIG.PROMOS_POR_AGENCIA)
+            .forEach(p => {
+                const clave = clavePromocion(p);
+                if (vistas.has(clave)) return;
+                vistas.add(clave);
+                destacadas.push(p);
+            });
+    }
+
+    for (const p of ordenadas) {
+        if (destacadas.length >= CONFIG.TAMANO_PAGINA) break;
+        const clave = clavePromocion(p);
+        if (vistas.has(clave)) continue;
+        vistas.add(clave);
+        destacadas.push(p);
+    }
+
+    const resto = ordenadas.filter(p => !vistas.has(clavePromocion(p)));
+    return [...destacadas, ...resto].map(p => mapearPromocion(p));
+}
+
+function mapearPromocion(p) {
+    const agencia = nombreAgencia(p.agency_id);
+    const salida = fechaSalida(p);
+    const duracion = duracionTexto(p);
+    const datos = [
+        p.destination ? `📍 ${p.destination}` : '',
+        salida ? `📅 ${salida}` : '',
+        duracion ? `⏱️ ${duracion}` : '',
+        p.transport ? `🚗 ${p.transport}` : '',
+        p.hotel ? `🏨 ${p.hotel}` : '',
+        p.availability ? `🎟️ ${p.availability}` : ''
+    ].filter(Boolean);
+
+    return {
+        nombre: p.destination || p.name || 'Promoción',
+        descripcion: datos.join(' · ') || 'Consultar condiciones con la agencia',
+        imagen: p.image || (Array.isArray(p.images) ? p.images[0] : '') || '',
+        precio: p.price,
+        moneda: p.currency || 'ARS',
+        base: p.price_basis || 'por persona',
+        badge: agencia,
+        url: `detalle.html?id=${encodeURIComponent(p.id || clavePromocion(p))}`,
+        whatsapp: urlWhatsApp(CONFIG.WHATSAPP_NUMERO, { ...p, agency_name: agencia }),
+        actualizado: p.last_verified_at || p.updated_at || p.created_at || ''
+    };
+}
+
+/* ------------------------------------------------------------
+   Renderizado
+   ------------------------------------------------------------ */
+
+function precioHome(viaje) {
+    return formatearPrecio(viaje.precio, viaje.moneda || 'ARS', viaje.base || 'por persona');
+}
+
+function tarjetaHTML(viaje) {
+    const nombre = escaparHTML(viaje.nombre || 'Promoción');
+    const descripcion = escaparHTML(viaje.descripcion || 'Consultar condiciones con la agencia');
+    const badge = escaparHTML(viaje.badge || 'Paquetes');
+    const enlaceFicha = urlSegura(obtenerLink(viaje));
+    const enlaceWsp = urlSegura(viaje.whatsapp || obtenerLink(viaje));
+    const actualizado = formatearFechaCorta(viaje.actualizado);
+
+    return `
+        <article class="destination-card">
+            <a class="destination-card-main" href="${enlaceFicha}" target="_blank" rel="noopener noreferrer">
                 <img class="destination-img" src="${escaparHTML(obtenerImagen(viaje))}" alt="${nombre}" loading="lazy" onerror="this.onerror=null;this.src='${imagenRespaldo(viaje.nombre)}';">
                 <div class="destination-info">
                     <span class="destination-badge">${badge}</span>
                     <h3>${nombre}</h3>
                     <p>${descripcion}</p>
-                    <div class="price">${formatearPrecio(viaje.precio)}</div>
+                    <div class="price">${escaparHTML(precioHome(viaje))}</div>
+                    ${actualizado ? `<div class="destination-updated">Actualizado: ${escaparHTML(actualizado)}</div>` : ''}
                 </div>
             </a>
-        `;
-    }).join('');
+            <div class="destination-card-actions">
+                <a class="btn-small btn-detalle" href="${enlaceFicha}" target="_blank" rel="noopener noreferrer">Ver ficha</a>
+                <a class="btn-small btn-wsp" href="${enlaceWsp}" target="_blank" rel="noopener noreferrer">Consultar</a>
+            </div>
+        </article>
+    `;
 }
 
-/* ------------------------------------------------------------
-   Carga de datos desde Google Sheets
-   ------------------------------------------------------------ */
-async function cargarViajes() {
+function actualizarInfo() {
+    const info = document.getElementById('destinos-info');
+    const boton = document.getElementById('btnVerMas');
+    const mostradas = Math.min(indiceMostrado, catalogo.length);
+
+    if (info) {
+        if (!catalogo.length) {
+            info.textContent = 'No hay promociones activas para mostrar. Probá recargar la página.';
+        } else {
+            info.textContent = `Mostrando ${mostradas} de ${catalogo.length} promociones activas. Orden de muestra, no ranking de precios.`;
+        }
+    }
+    if (boton) boton.style.display = indiceMostrado < catalogo.length ? 'inline-block' : 'none';
+}
+
+function renderizarPagina() {
     const contenedor = document.getElementById('destinations-list');
     if (!contenedor) return;
 
-    // Si la URL no está configurada o es claramente un placeholder, mostrar respaldo con aviso
-    if (!CONFIG.SCRIPT_URL || CONFIG.SCRIPT_URL.includes('PEGAR_AQUI') || !CONFIG.SCRIPT_URL.includes('/exec')) {
-        console.warn('⚠️ Falta configurar SCRIPT_URL en index.js. Mostrando destinos de respaldo.');
-        renderizarViajes(DESTINOS_RESPALDO);
+    indiceMostrado = 0;
+    if (!catalogo.length) {
+        contenedor.innerHTML = '<p class="destinos-vacio">No se pudieron cargar promociones. Abrí el <a href="catalogo.html">catálogo completo</a> o intentá de nuevo.</p>';
+        actualizarInfo();
         return;
     }
 
+    const primeraPagina = catalogo.slice(0, CONFIG.TAMANO_PAGINA);
+    indiceMostrado = primeraPagina.length;
+    contenedor.innerHTML = primeraPagina.map(tarjetaHTML).join('');
+    actualizarInfo();
+}
+
+function mostrarMas() {
+    const contenedor = document.getElementById('destinations-list');
+    if (!contenedor || indiceMostrado >= catalogo.length) return;
+
+    const siguientes = catalogo.slice(indiceMostrado, indiceMostrado + CONFIG.TAMANO_PAGINA);
+    indiceMostrado += siguientes.length;
+    contenedor.insertAdjacentHTML('beforeend', siguientes.map(tarjetaHTML).join(''));
+    actualizarInfo();
+}
+
+/* ------------------------------------------------------------
+   Carga
+   ------------------------------------------------------------ */
+
+async function cargarHome() {
+    const contenedor = document.getElementById('destinations-list');
+    if (!contenedor) return;
+
     try {
-        // El parámetro t evita que el navegador guarde datos viejos en caché
-        const respuesta = await fetch(`${CONFIG.SCRIPT_URL}?t=${Date.now()}`);
-        const texto = await respuesta.text();
-        console.log('Respuesta cruda del Google Sheet:', texto);
-
-        let resultado;
-        try {
-            resultado = JSON.parse(texto);
-        } catch (_) {
-            resultado = { data: [] };
+        let datos;
+        if (CONFIG.SHEETS_URL && CONFIG.SHEETS_URL.includes('/exec')) {
+            try {
+                const viajesSheet = await cargarDesdeSheets();
+                if (viajesSheet.length) datos = { modo: 'sheets', viajes: viajesSheet };
+                else console.warn('La Sheet devolvió 0 filas. Usando catálogo local.');
+            } catch (error) {
+                console.warn('No se pudo leer la Sheet; usando catálogo local:', error);
+            }
         }
 
-        const viajes = normalizarViajes(resultado);
-        if (!viajes.length) {
-            throw new Error(resultado.mensaje || resultado.message || 'No se encontraron destinos en la respuesta del Google Sheet.');
+        if (!datos) {
+            const locales = await cargarCatalogoLocal();
+            agencias = locales.agencias || [];
+            datos = { modo: 'local', viajes: prepararCatalogo(locales.promociones, agencias) };
         }
 
-        // Solo re-renderizar si los datos cambiaron (evita parpadeos)
-        const datosJSON = JSON.stringify(viajes);
-        if (datosJSON !== ultimosDatosJSON) {
-            ultimosDatosJSON = datosJSON;
-            renderizarViajes(viajes);
-            console.log(`✅ Destinos actualizados desde Google Sheets (${viajes.length} viajes) - ${new Date().toLocaleTimeString('es-AR')}`);
-        }
+        const firma = JSON.stringify(datos.viajes);
+        if (firma === ultimosDatosJSON && catalogo.length) return;
+
+        ultimosDatosJSON = firma;
+        catalogo = datos.viajes;
+        renderizarPagina();
+        console.log(`✅ Home cargada desde ${datos.modo === 'sheets' ? 'Google Sheets' : 'data/promotions.json'} (${catalogo.length} promociones)`);
 
     } catch (error) {
-        console.error('❌ Error al cargar los viajes:', error);
-        // Si es la primera carga y falla, mostrar datos de respaldo
-        if (!ultimosDatosJSON) {
-            renderizarViajes(DESTINOS_RESPALDO);
+        console.error('❌ Error al cargar la home:', error);
+        if (!catalogo.length) {
+            catalogo = [];
+            renderizarPagina();
         }
     }
 }
 
-// Carga inicial + actualización automática periódica
-cargarViajes();
-setInterval(cargarViajes, CONFIG.INTERVALO_ACTUALIZACION);
 /* ------------------------------------------------------------
-   Navegación suave
+   Eventos
    ------------------------------------------------------------ */
-document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-    anchor.addEventListener('click', function (e) {
-        e.preventDefault();
-        const target = document.querySelector(this.getAttribute('href'));
-        if (target) {
-            target.scrollIntoView({
-                behavior: 'smooth',
-                block: 'start'
-            });
-        }
+
+function configurarEventos() {
+    const botonMas = document.getElementById('btnVerMas');
+    if (botonMas) botonMas.addEventListener('click', mostrarMas);
+
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function (e) {
+            e.preventDefault();
+            const target = document.querySelector(this.getAttribute('href'));
+            if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
     });
-});
 
-/* ------------------------------------------------------------
-   Envío del formulario de contacto a Google Sheets
-   ------------------------------------------------------------ */
-const contactForm = document.getElementById('contact-form');
+    const contactForm = document.getElementById('contact-form');
+    if (!contactForm) return;
 
-if (contactForm) {
     const submitButton = contactForm.querySelector('button[type="submit"]');
-    const originalButtonText = submitButton ? submitButton.textContent : 'Enviar Consulta';
+    const textoOriginal = submitButton ? submitButton.textContent : 'Enviar Consulta';
 
     contactForm.addEventListener('submit', async function (e) {
         e.preventDefault();
@@ -345,35 +478,29 @@ if (contactForm) {
             fecha: new Date().toLocaleString('es-AR')
         };
 
-        console.log('📤 Enviando datos del formulario:', data);
-        console.log('🌐 URL de la Web App:', CONFIG.CONTACT_SCRIPT_URL || CONFIG.SCRIPT_URL);
-
         try {
-            const respuesta = await fetch(CONFIG.CONTACT_SCRIPT_URL || CONFIG.SCRIPT_URL, {
+            const respuesta = await fetch(CONFIG.CONTACT_SCRIPT_URL || CONFIG.SHEETS_URL, {
                 method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
+                headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(data),
                 mode: 'no-cors'
             });
-
-            console.log('📨 Respuesta enviada (modo no-cors):', respuesta);
-
-            // En modo no-cors no podemos leer la respuesta, así que asumimos éxito si no hay error
+            console.log('📨 Consulta enviada:', respuesta);
             alert('¡Gracias por tu consulta! Nos pondremos en contacto contigo pronto.');
             contactForm.reset();
-
         } catch (error) {
-            console.error('❌ Error al enviar el formulario:', error.message);
-            console.error('Detalles completos:', error);
+            console.error('❌ Error al enviar la consulta:', error);
             alert(`Hubo un error:\n\n${error.message}\n\nRevisa la consola para más detalles.`);
         } finally {
             if (submitButton) {
                 submitButton.disabled = false;
-                submitButton.textContent = originalButtonText;
+                submitButton.textContent = textoOriginal;
                 submitButton.style.opacity = '1';
             }
         }
     });
 }
+
+configurarEventos();
+cargarHome();
+setInterval(cargarHome, CONFIG.INTERVALO_ACTUALIZACION);

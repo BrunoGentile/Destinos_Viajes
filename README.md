@@ -10,11 +10,12 @@ Transformación de sitio estático a comparador inspirado en Trivago, enfocado a
 - WhatsApp con mensaje precompletado (usa wa.me/5491139020871).
 - Panel de administración (login simple) para gestionar agencias y promociones.
 - Datos almacenados localmente en `data/*.json` (para demo). Recomendado conectar a backend persistente (Apps Script/Supabase).
+- La home (`index.html`) usa el mismo catálogo que `catalogo.html`, `detalle.html` y `comparador.html`: `data/promotions.json`. Ya no depende del Web App hardcodeado de Google Sheets.
 - Esquema unificado preparado para escalar.
 
 ## Estructura
 ```
-├── index.html, index.js (landing actual)
+├── index.html, index.js (landing; lee data/promotions.json)
 ├── catalogo.html, css/catalogo.css, js/catalogo.js
 ├── detalle.html, css/detalle.css, js/detalle.js
 ├── comparador.html, css/comparador.css, js/comparador.js
@@ -27,14 +28,19 @@ Transformación de sitio estático a comparador inspirado en Trivago, enfocado a
 ```
 
 ## Uso rápido
-1. Abrir `catalogo.html` para ver catálogo.
-2. Abrir `comparador.html` para comparar.
-3. Abrir `detalle.html?id=promo-1` para detalle.
-4. Abrir `admin.html` para administrar (puede usar cualquier contraseña para demo).
+1. Abrir `index.html` para ver la home con una muestra del catálogo (botón “Ver más promociones”).
+2. Abrir `catalogo.html` para ver el catálogo completo.
+3. Abrir `comparador.html` para comparar.
+4. Abrir `detalle.html?id=<id>` para el detalle de una oferta.
+5. Abrir `admin.html` para administrar (puede usar cualquier contraseña para demo).
+
+> Nota: `fetch('data/*.json')` requiere servir por HTTP (por ejemplo Netlify o `npx serve`). Abrir con `file://` puede bloquear la carga por CORS.
 
 ## Datos
 - `data/agencies.json`: configuración de agencias.
-- `data/promotions.json`: promociones. Campo `status`: active|paused|expired|archived. Solo `active` se muestran en catálogo público.
+- `data/promotions.json`: promociones. Campo `status`: active|paused|expired|archived. Solo `active` se muestran en home, catálogo, detalle y comparador.
+- La home muestra primero 3 ofertas por agencia activa y luego el resto, sin ordenar por precio ni declarar ganadores. Los campos “Consultar” significan que la agencia no publicó ese dato.
+- `index.js` tiene `CONFIG.SHEETS_URL` vacío por defecto. Si se pega una URL `/exec` propia, la home puede volver a leer una Google Sheet; si falla, vuelve al catálogo local.
 
 ## WhatsApp
 Todas las consultas usan: `https://wa.me/5491139020871`. Mensaje dinámico con datos disponibles. No se inventan campos faltantes.
@@ -49,10 +55,18 @@ Todas las consultas usan: `https://wa.me/5491139020871`. Mensaje dinámico con d
 - Cambios son locales en memoria. Para persistencia entre dispositivos, conectar a Apps Script (extender `google-apps-script.gs` con CRUD + auth) o Supabase.
 
 ## Importación de las 4 agencias
-Limitaciones actuales:
-- No hay scraping automático implementado aún. Los listados HTML de cada sitio tienen estructuras distintas y pueden cambiar.
-- APIs públicas no detectadas en exploración superficial.
-- Recomendado: crear adaptadores por sitio (`js/importers/{agencia}.js`) con selectores, normalización y `last_verified_at`. Solo importar datos verificables. Marcar cobertura como parcial.
+Cobertura actual (solo datos públicos verificables; **no** es cobertura total):
+
+| Agencia | Registros en `data/promotions.json` | Origen usado | Limitación principal |
+|---|---:|---|---|
+| Noche y Día Turismo | 651 | Los 648 paquetes listados en `sitemap.xml`, más registros previos | Las fichas SPA publican destino/fecha/duración/hotel/transporte/disponibilidad; **no publican precio** en el contenido renderizado |
+| Meridiano Turismo | 67 | 6 categorías públicas + registros previos | Precio/servicios solo cuando figuran en la ficha pública |
+| Pedraza Viajes y Turismo | 14 | Ofertas visibles en el sitio público | Catálogo completo detrás de SPA sin export público confirmado |
+| Oeste Viajes | 15 | `/verano-en-bus` (12 ofertas con precio) + páginas de destino | Las páginas de destino no publican precio/fechas; los endpoints Apps Script del sitio son no documentados y no se usan |
+
+Scripts de apoyo en `scripts/`: `extract_meridiano.cjs`, `merge_all.cjs`, `add_extra.cjs`, `merge_nyd_batch.cjs`, `merge_oeste.cjs`, `import.js`, `import_mejorado.js`.
+
+Recomendación: pedir a cada agencia un feed/CSV/API autorizado o export manual. No se omite CAPTCHA ni se usan credenciales. Los campos faltantes se dejan `null` y se muestran como “Consultar”.
 
 ## Despliegue Netlify
 1. Subir repo a Git (o drag&drop en Netlify).

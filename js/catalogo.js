@@ -1,4 +1,4 @@
-import { escaparHTML, normalizarTexto, formatearPrecio, mesNombre, urlWhatsApp } from './utils.js';
+import { escaparHTML, normalizarTexto, formatearPrecio, mesNombre, numeroMes, urlWhatsApp } from './utils.js?v=2';
 
 const PROMOTIONS_PATH = 'data/promotions.json';
 const AGENCIES_PATH = 'data/agencies.json';
@@ -24,34 +24,50 @@ function getAgenciaNombre(id) {
     return ag ? ag.name : id || 'Desconocida';
 }
 
+function coincideTransporte(valor, filtro) {
+    const t = normalizarTexto(valor)
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '');
+    if (!t) return false;
+    if (filtro === 'avion') return /aereo|avion/.test(t);
+    if (filtro === 'bus') return /bus|semi|cama|micro|colectivo/.test(t);
+    if (filtro === 'crucero') return t.includes('crucero');
+    if (filtro === 'otro') return !/aereo|avion|bus|semi|cama|micro|colectivo|crucero/.test(t);
+    return true;
+}
+
 function cumpleFiltros(p) {
-    const mes = document.getElementById('filtroMes').value;
+    const mes = Number(document.getElementById('filtroMes').value) || 0;
     const ano = document.getElementById('filtroAno').value;
     const destino = document.getElementById('filtroDestino').value.toLowerCase().trim();
     const agencia = document.getElementById('filtroAgencia').value;
     const transporte = document.getElementById('filtroTransporte').value.toLowerCase();
     const precioMin = Number(document.getElementById('filtroPrecioMin').value) || 0;
     const precioMax = Number(document.getElementById('filtroPrecioMax').value) || Infinity;
+    const hayFiltroPrecio = precioMin > 0 || precioMax < Infinity;
     const moneda = document.getElementById('filtroMoneda').value;
-    
+
     if (p.status && p.status !== 'active') return false;
-    if (mes && String(p.departure_month || '') !== mes) return false;
-    if (ano && String(p.departure_year || '') !== ano) return false;
+
+    if (mes) {
+        const mesPromo = numeroMes(p.departure_month) || numeroMes(p.departure_date);
+        if (mesPromo !== mes) return false;
+    }
+    const anioPromo = p.departure_year || String(p.departure_date || '').slice(0, 4);
+    if (ano && String(anioPromo || '') !== ano) return false;
+
     if (destino) {
         const d = (p.destination || p.name || '').toLowerCase();
         if (!d.includes(destino)) return false;
     }
     if (agencia && p.agency_id !== agencia) return false;
-    if (transporte) {
-        const t = (p.transport || '').toLowerCase();
-        if (!t.includes(transporte) && t !== transporte) return false;
-    }
-    if (p.price !== null && p.price !== undefined && p.price !== '') {
+    if (transporte && !coincideTransporte(p.transport, transporte)) return false;
+
+    if (hayFiltroPrecio) {
+        if (p.price === null || p.price === undefined || p.price === '') return false;
         const pr = Number(p.price);
-        if (!isNaN(pr)) {
-            if (pr < precioMin) return false;
-            if (pr > precioMax) return false;
-        }
+        if (isNaN(pr) || pr < precioMin || pr > precioMax) return false;
     }
     if (moneda && (p.currency || 'ARS').toUpperCase() !== moneda) return false;
     return true;
@@ -71,10 +87,11 @@ function keyOrden(p) {
         const t = p.last_verified_at || p.updated_at || p.created_at || '';
         return { tipo: 'str', val: t };
     }
-    // fecha salida
-    const y = Number(p.departure_year || 0);
-    const m = Number(p.departure_month || 0);
-    const d = 1;
+    // fecha salida (acepta meses numéricos, nombres y fechas ISO)
+    const fecha = normalizarTexto(p.departure_date);
+    const y = Number(p.departure_year || fecha.slice(0, 4) || 0);
+    const m = numeroMes(p.departure_month) || numeroMes(fecha);
+    const d = fecha ? (Number(fecha.slice(8, 10)) || 1) : 1;
     return { tipo: 'fecha', val: y * 10000 + m * 100 + d };
 }
 
@@ -120,7 +137,7 @@ function renderPromociones() {
     let filtradas = promociones.filter(cumpleFiltros);
     filtradas = ordenarPromos(filtradas);
     
-    contador.textContent = `${filtradas.length} promoción${filtradas.length === 1 ? '' : 'es'} encontrada${filtradas.length === 1 ? '' : 's'}`;
+    contador.textContent = `${filtradas.length} ${filtradas.length === 1 ? 'promoción' : 'promociones'} encontrada${filtradas.length === 1 ? '' : 's'}`;
     
     if (filtradas.length === 0) {
         container.innerHTML = '';
@@ -198,7 +215,7 @@ function inicializarFiltros() {
     if (btn) {
         btn.addEventListener('click', () => {
             document.getElementById('filtroMes').value = '';
-            document.getElementById('filtroAno').value = '2026';
+            document.getElementById('filtroAno').value = '';
             document.getElementById('filtroDestino').value = '';
             document.getElementById('filtroAgencia').value = '';
             document.getElementById('filtroTransporte').value = '';

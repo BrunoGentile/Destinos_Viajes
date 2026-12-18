@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catálogo de Promociones - Destinos y Viajes</title>
+    <link rel="stylesheet" href="css/estilo.css">
+    <link rel="stylesheet" href="css/catalogo.css">
+</head>
+<body>
+    <header>
+        <nav>
+            <div class="logo">
+                <span class="logo-destinos">Destinos</span>
+                <span class="logo-viajes">Y VIAJES</span>
+            </div>
+            <ul class="nav-links">
+                <li><a href="index.html">Inicio</a></li>
+                <li><a href="catalogo.html">Catálogo</a></li>
+                <li><a href="comparador.html">Comparador</a></li>
+                <li><a href="admin.html">Admin</a></li>
+                <li><a href="index.html#contacto">Contacto</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main style="margin-top: 80px; padding: 2rem 1rem;">
+        <section class="section" style="padding: 2rem 0;">
+            <h1 class="section-title">Catálogo de Promociones Turísticas</h1>
+            <p style="text-align: center; margin-bottom: 2rem;">Compará ofertas de distintas agencias en un solo lugar</p>
+            
+            <div id="filtros" class="filtros">
+                <div class="filtro-grupo">
+                    <label>Mes de salida</label>
+                    <select id="filtroMes">
+                        <option value="">Todos los meses</option>
+                        <option value="1">Enero</option>
+                        <option value="2">Febrero</option>
+                        <option value="3">Marzo</option>
+                        <option value="4">Abril</option>
+                        <option value="5">Mayo</option>
+                        <option value="6">Junio</option>
+                        <option value="7">Julio</option>
+                        <option value="8">Agosto</option>
+                        <option value="9">Septiembre</option>
+                        <option value="10">Octubre</option>
+                        <option value="11">Noviembre</option>
+                        <option value="12">Diciembre</option>
+                    </select>
+                </div>
+                <div class="filtro-grupo">
+                    <label>Año</label>
+                    <select id="filtroAno">
+                        <option value="2026">2026</option>
+                        <option value="2027">2027</option>
+                        <option value="">Todos</option>
+                    </select>
+                </div>
+                <div class="filtro-grupo">
+                    <label>Destino</label>
+                    <input type="text" id="filtroDestino" placeholder="Buscar destino...">
+                </div>
+                <div class="filtro-grupo">
+                    <label>Agencia</label>
+                    <select id="filtroAgencia">
+                        <option value="">Todas</option>
+                    </select>
+                </div>
+                <div class="filtro-grupo">
+                    <label>Transporte</label>
+                    <select id="filtroTransporte">
+                        <option value="">Todos</option>
+                        <option value="bus">Bus</option>
+                        <option value="avion">Avión</option>
+                        <option value="crucero">Crucero</option>
+                        <option value="otro">Otro</option>
+                    </select>
+                </div>
+                <div class="filtro-grupo">
+                    <label>Precio mínimo</label>
+                    <input type="number" id="filtroPrecioMin" placeholder="0">
+                </div>
+                <div class="filtro-grupo">
+                    <label>Precio máximo</label>
+                    <input type="number" id="filtroPrecioMax" placeholder="9999999">
+                </div>
+                <div class="filtro-grupo">
+                    <label>Moneda</label>
+                    <select id="filtroMoneda">
+                        <option value="">Todas</option>
+                        <option value="ARS">ARS</option>
+                        <option value="USD">USD</option>
+                    </select>
+                </div>
+                <div class="filtro-grupo">
+                    <label>Ordenar por</label>
+                    <select id="filtroOrden">
+                        <option value="fecha_salida">Fecha de salida</option>
+                        <option value="precio_asc">Precio (menor a mayor)</option>
+                        <option value="precio_desc">Precio (mayor a menor)</option>
+                        <option value="duracion">Duración</option>
+                        <option value="actualizacion">Última actualización</option>
+                    </select>
+                </div>
+                <div class="filtro-grupo" style="display: flex; align-items: flex-end;">
+                    <button id="btnLimpiar" class="cta-button" style="padding: 0.7rem 1.5rem; background: #666;">Limpiar filtros</button>
+                </div>
+            </div>
+            
+            <div id="contadorResultados" style="margin: 1rem 0; font-weight: 600;"></div>
+            <div id="promocionesContainer" class="destinations"></div>
+            <div id="sinResultados" style="display: none; text-align: center; padding: 2rem;">
+                <p>No se encontraron promociones con los filtros seleccionados.</p>
+            </div>
+            <div id="cargando" style="text-align: center; padding: 2rem;">Cargando promociones...</div>
+        </section>
+    </main>
+    
+    <script type="module" src="js/catalogo.js"></script>
+</body>
+</html>

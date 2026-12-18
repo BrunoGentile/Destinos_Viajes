@@ -1,0 +1,50 @@
+# Esquema de datos unificado
+
+## agencies.json
+- id (string) - slug único
+- name (string)
+- website (string)
+- logo (string)
+- description (string)
+- active (boolean)
+
+## promotions.json
+- id (string)
+- agency_id (string) - referencia a agencies
+- name (string)
+- destination (string)
+- region (string)
+- country (string)
+- departure_month (number) - 1-12
+- departure_year (number)
+- departure_date (string) - ISO o formato legible si disponible
+- duration_days (number)
+- duration_nights (number)
+- transport (string) - bus|avion|crucero|otro
+- price (number) - valor numérico cuando posible
+- currency (string) - ARS|USD|EUR|otra
+- price_basis (string) - por persona|por pareja|otra
+- taxes_fees_note (string)
+- hotel (string)
+- meals (string) - desayuno|media pensión|pensión completa|todo incluido
+- financing (string)
+- accommodation_type (string)
+- departure_place (string)
+- description (string)
+- itinerary (string)
+- services_included (string)
+- services_not_included (string)
+- cancellation_conditions (string)
+- availability (string)
+- images (array) - ["url1", "url2"]
+- image (string) - portada
+- source_url (string) - enlace original
+- status (string) - active|paused|expired|archived
+- featured (boolean)
+- discount_verified (boolean)
+- last_verified_at (string) - ISO8601
+- created_at (string)
+- updated_at (string)
+- verified (boolean) - info comprobada
+
+Importante: precios no se comparan entre monedas distintas sin conversión. Para ordenamiento/comparación, agrupar por (currency, price_basis). No inventar datos. Si falta info, ocultar.

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel de Administración - Destinos y Viajes</title>
+    <link rel="stylesheet" href="css/estilo.css">
+    <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+    <header>
+        <nav>
+            <div class="logo">
+                <span class="logo-destinos">Destinos</span>
+                <span class="logo-viajes">Y VIAJES</span>
+            </div>
+            <ul class="nav-links">
+                <li><a href="index.html">Inicio</a></li>
+                <li><a href="catalogo.html">Catálogo</a></li>
+                <li><a href="comparador.html">Comparador</a></li>
+                <li><a href="admin.html">Admin</a></li>
+                <li><a href="index.html#contacto">Contacto</a></li>
+            </ul>
+        </nav>
+    </header>
+    
+    <main style="margin-top: 80px; padding: 2rem 1rem; max-width: 1400px; margin-left: auto; margin-right: auto;">
+        <div id="loginAdmin" style="max-width: 400px; margin: 2rem auto; background: white; padding: 2rem; border: 2px solid #e0e0e0; border-radius: 10px;">
+            <h2 class="section-title" style="margin-bottom: 1rem; font-size: 1.5rem;">Acceso al Panel</h2>
+            <div class="form-group">
+                <label>Contraseña</label>
+                <input type="password" id="passAdmin" placeholder="Ingresar contraseña">
+            </div>
+            <button class="cta-button" id="btnLoginAdmin" style="width: 100%;">Ingresar</button>
+            <p style="font-size: 0.85rem; color: #666; margin-top: 0.5rem;">Para desarrollo: puede usarse cualquier valor. En producción, configurar token.</p>
+        </div>
+        
+        <div id="panelAdmin" style="display: none;">
+            <a href="index.html" style="color: #ff6600; text-decoration: none;">← Volver al inicio</a>
+            <h1 class="section-title">Panel de Administración</h1>
+            <div style="text-align: right; margin-bottom: 1rem;">
+                <button class="cta-button" id="btnCerrarSesion" style="background: #666;">Cerrar sesión</button>
+            </div>
+            
+            <div class="tabs">
+                <button class="tab-btn active" data-tab="tabAgencias">Agencias</button>
+                <button class="tab-btn" data-tab="tabPromos">Promociones</button>
+            </div>
+            
+            <div id="tabAgencias" class="tab-content active">
+                <h2>Gestión de Agencias</h2>
+                <form id="formAgencia" class="formulario">
+                    <input type="hidden" id="agenciaId">
+                    <div class="form-grid">
+                        <div class="form-group"><label>ID</label><input id="agId" required placeholder="ej: pedro-viajes"></div>
+                        <div class="form-group"><label>Nombre</label><input id="agNombre" required></div>
+                        <div class="form-group"><label>Website</label><input id="agWebsite" placeholder="https://..."></div>
+                        <div class="form-group"><label>Logo</label><input id="agLogo" placeholder="URL"></div>
+                        <div class="form-group" style="grid-column: 1/-1;"><label>Descripción</label><textarea id="agDescripcion" rows="2"></textarea></div>
+                        <div class="form-group"><label>Activa</label><select id="agActiva"><option value="true">Sí</option><option value="false">No</option></select></div>
+                    </div>
+                    <button class="cta-button" type="submit">Guardar agencia</button>
+                    <button class="cta-button" type="button" id="btnLimpiarAg" style="background: #666;">Limpiar</button>
+                </form>
+                <div id="listaAgencias" style="margin-top: 1rem;"></div>
+            </div>
+            
+            <div id="tabPromos" class="tab-content">
+                <h2>Gestión de Promociones</h2>
+                <form id="formPromo" class="formulario">
+                    <input type="hidden" id="promoId">
+                    <div class="form-grid">
+                        <div class="form-group"><label>Agencia</label><select id="promoAgencia" required></select></div>
+                        <div class="form-group"><label>Nombre del paquete</label><input id="promoNombre" required></div>
+                        <div class="form-group"><label>Destino</label><input id="promoDestino" required></div>
+                        <div class="form-group"><label>Región</label><input id="promoRegion"></div>
+                        <div class="form-group"><label>País</label><input id="promoPais" value="Argentina"></div>
+                        <div class="form-group"><label>Mes salida</label><select id="promoMes"><option value="">--</option><option value="1">Enero</option><option value="2">Febrero</option><option value="3">Marzo</option><option value="4">Abril</option><option value="5">Mayo</option><option value="6">Junio</option><option value="7">Julio</option><option value="8">Agosto</option><option value="9">Septiembre</option><option value="10">Octubre</option><option value="11">Noviembre</option><option value="12">Diciembre</option></select></div>
+                        <div class="form-group"><label>Año salida</label><input type="number" id="promoAno" value="2026"></div>
+                        <div class="form-group"><label>Fecha salida (detallada)</label><input id="promoFecha"></div>
+                        <div class="form-group"><label>Días</label><input type="number" id="promoDias"></div>
+                        <div class="form-group"><label>Noches</label><input type="number" id="promoNoches"></div>
+                        <div class="form-group"><label>Transporte</label><select id="promoTransporte"><option value="">--</option><option value="bus">Bus</option><option value="avion">Avión</option><option value="crucero">Crucero</option><option value="otro">Otro</option></select></div>
+                        <div class="form-group"><label>Precio</label><input type="number" step="0.01" id="promoPrecio"></div>
+                        <div class="form-group"><label>Moneda</label><select id="promoMoneda"><option value="ARS">ARS</option><option value="USD">USD</option></select></div>
+                        <div class="form-group"><label>Base tarifaria</label><select id="promoBase"><option value="por persona">por persona</option><option value="por pareja">por pareja</option><option value="otra">otra</option></select></div>
+                        <div class="form-group"><label>Notas tasas/impuestos</label><input id="promoTasas"></div>
+                        <div class="form-group"><label>Hotel</label><input id="promoHotel"></div>
+                        <div class="form-group"><label>Comidas</label><select id="promoComidas"><option value="">--</option><option value="desayuno">desayuno</option><option value="media pensión">media pensión</option><option value="pensión completa">pensión completa</option><option value="todo incluido">todo incluido</option></select></div>
+                        <div class="form-group"><label>Tipo alojamiento</label><input id="promoAlojTipo"></div>
+                        <div class="form-group"><label>Lugar de salida</label><input id="promoSalidaLugar"></div>
+                        <div class="form-group"><label>Financiación</label><input id="promoFinanciacion"></div>
+                        <div class="form-group"><label>Disponibilidad</label><input id="promoDisponibilidad"></div>
+                        <div class="form-group" style="grid-column: 1/-1;"><label>Descripción</label><textarea id="promoDescripcion" rows="2"></textarea></div>
+                        <div class="form-group" style="grid-column: 1/-1;"><label>Itinerario</label><textarea id="promoItinerario" rows="3"></textarea></div>
+                        <div class="form-group" style="grid-column: 1/-1;"><label>Servicios incluidos</label><textarea id="promoIncluidos" rows="2"></textarea></div>
+                        <div class="form-group" style="grid-column: 1/-1;"><label>Servicios no incluidos</label><textarea id="promoNoIncluidos" rows="2"></textarea></div>
+                        <div class="form-group" style="grid-column: 1/-1;"><label>Condiciones cancelación/contratación</label><textarea id="promoCancelacion" rows="2"></textarea></div>
+                        <div class="form-group" style="grid-column: 1/-1;"><label>Imagen portada</label><input id="promoImg" placeholder="URL"></div>
+                        <div class="form-group" style="grid-column: 1/-1;"><label>URL origen</label><input id="promoOrigen" placeholder="https://..."></div>
+                        <div class="form-group"><label>Estado</label><select id="promoEstado"><option value="active">Activa</option><option value="paused">Pausada</option><option value="expired">Vencida</option><option value="archived">Archivada</option></select></div>
+                        <div class="form-group"><label>Destacada</label><select id="promoDestacada"><option value="false">No</option><option value="true">Sí</option></select></div>
+                        <div class="form-group"><label>Descuento verificado</label><select id="promoDescVerif"><option value="false">No</option><option value="true">Sí</option></select></div>
+                    </div>
+                    <button class="cta-button" type="submit">Guardar promoción</button>
+                    <button class="cta-button" type="button" id="btnLimpiarPromo" style="background: #666;">Limpiar</button>
+                </form>
+                <div id="listaPromos" style="margin-top: 1rem;"></div>
+            </div>
+        </div>
+    </main>
+    
+    <script type="module" src="js/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+
+> destinosyviajes-importer@1.0.0 import
+> node scripts/import.js
+
+Iniciando importación de promociones...
+Noche y Día: 0
+Pedraza: 0
+Meridiano: 0
+Oeste Viajes: 2
+
+✅ Importación completada
+Detectadas: 2
+Total en promotions.json: 3

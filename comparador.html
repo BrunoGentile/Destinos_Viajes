@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comparador de Paquetes - Destinos y Viajes</title>
+    <link rel="stylesheet" href="css/estilo.css">
+    <link rel="stylesheet" href="css/comparador.css">
+</head>
+<body>
+    <header>
+        <nav>
+            <div class="logo">
+                <span class="logo-destinos">Destinos</span>
+                <span class="logo-viajes">Y VIAJES</span>
+            </div>
+            <ul class="nav-links">
+                <li><a href="index.html">Inicio</a></li>
+                <li><a href="catalogo.html">Catálogo</a></li>
+                <li><a href="comparador.html">Comparador</a></li>
+                <li><a href="admin.html">Admin</a></li>
+                <li><a href="index.html#contacto">Contacto</a></li>
+            </ul>
+        </nav>
+    </header>
+    
+    <main style="margin-top: 80px; padding: 2rem 1rem; max-width: 1200px; margin-left: auto; margin-right: auto;">
+        <a href="catalogo.html" style="color: #ff6600; text-decoration: none;">← Volver al catálogo</a>
+        <h1 class="section-title">Comparador de Paquetes</h1>
+        <p style="text-align: center; margin-bottom: 1.5rem;">Seleccioná dos o más ofertas para compararlas lado a lado</p>
+        
+        <div class="selector-comparacion">
+            <div class="selector-grupo">
+                <label>Promoción 1</label>
+                <select id="sel1"></select>
+            </div>
+            <div class="selector-grupo">
+                <label>Promoción 2</label>
+                <select id="sel2"></select>
+            </div>
+            <div class="selector-grupo">
+                <label>Promoción 3</label>
+                <select id="sel3"></select>
+            </div>
+        </div>
+        <div style="text-align: center; margin-bottom: 1.5rem;">
+            <button id="btnComparar" class="cta-button">Comparar seleccionadas</button>
+            <button id="btnLimpiarComp" class="cta-button" style="background: #666; margin-left: 0.5rem;">Limpiar</button>
+        </div>
+        
+        <div id="comparacionContainer"></div>
+    </main>
+    
+    <script type="module" src="js/comparador.js"></script>
+</body>
+</html>

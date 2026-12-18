@@ -5,71 +5,53 @@
  *  Este script lee tu Google Sheet y devuelve los viajes en
  *  formato JSON para que tu página web los muestre.
  *
- *  INSTRUCCIONES DE INSTALACIÓN:
+ *  INSTALACIÓN RÁPIDA:
+ *  1. Abrí tu planilla de Google Sheets (la que tiene los destinos).
+ *  2. Extensiones > Apps Script.
+ *  3. Pegá TODO este código y guardá.
+ *  4. Implementar > Nueva implementación > Aplicación web:
+ *       - Ejecutar como: Yo
+ *       - Quién tiene acceso: Cualquier persona
+ *  5. Copiá la URL /exec y pegala en index.js (SCRIPT_URL).
  *
- *  1. Crea una planilla en https://sheets.google.com
- *  2. En la fila 1 coloca EXACTAMENTE estos encabezados:
- *     nombre | precio | descripcion | imagen | url | badge | activo
- *
- *  3. Completa una fila por cada viaje. Ejemplo:
- *     nombre:      Bariloche
- *     precio:      1299            (número, o texto como "Consultar")
- *     descripcion: Paquete completo con alojamiento y traslados
- *     imagen:      https://...     (opcional, URL de la foto)
- *     url:         https://...     (opcional, link del paquete)
- *     badge:       Oferta          (opcional, etiqueta de la tarjeta)
- *     activo:      SI              (poné NO para ocultarlo sin borrarlo)
- *
- *  4. En la planilla: Extensiones > Apps Script
- *  5. Borra el contenido y pega TODO este código
- *  6. Si tu hoja NO se llama "Viajes", cambia el nombre abajo
- *     en NOMBRE_HOJA (o renombra la pestaña de tu hoja a "Viajes")
- *  7. Guarda (ícono de disquete)
- *  8. Click en "Implementar" > "Nueva implementación"
- *     - Tipo: "Aplicación web"
- *     - Ejecutar como: "Yo" (tu cuenta)
- *     - Quién tiene acceso: "Cualquier persona"   <-- IMPORTANTE
- *  9. Click en "Implementar", autoriza los permisos y COPIA la URL
- *     que te da (termina en /exec)
- * 10. Pega esa URL en tu archivo index.js, en la línea:
- *     SCRIPT_URL: 'PEGAR_TU_URL_AQUI'
- *
- *  ¡Listo! Cada vez que modifiques la planilla, la web se
- *  actualizará sola (según el intervalo configurado en index.js).
+ *  ESTRUCTURA DE LA HOJA "Viajes" (fila 1 = encabezados):
+ *  nombre | precio | descripcion | imagen | url | badge | activo
  * ============================================================
  */
 
-const SPREADSHEET_ID = "14Y-H2oj-F45SvWMvUeNbgkGWoyBNKMVG-b55PVFYMgU"; // ID de la planilla donde se guardarán los datos
-const NOMBRE_HOJA = "Viajes"; // <-- pestaña que contiene los destinos
-const NOMBRE_HOJA_CONTACTO = "Consultas"; // <-- pestaña donde se guardarán las consultas del formulario
+// OPCIONAL: pegá aquí el ID de tu planilla (lo que va entre /d/ y /edit en la URL).
+// Si lo dejás vacío, el script usa la planilla donde está instalado (recomendado).
+const SPREADSHEET_ID = "https://docs.google.com/spreadsheets/d/e/2PACX-1vR_aDGTiHAUSmAMRPa_nyEXIHi7q3WV-CgRP1HWu901fybKiPFLMSOesDaBvHTd6F4fk7T8iG32zNfZ/pubhtml?gid=0&amp;single=true&amp;widget=true&amp;headers=false";
+
+const NOMBRE_HOJA = "Viajes"; // pestaña con destinos
+const NOMBRE_HOJA_CONTACTO = "Consultas"; // pestaña para consultas del formulario
+
+function obtenerLibro() {
+  const id = String(SPREADSHEET_ID || "").trim();
+  if (id && !id.includes("PEGAR") && id.length > 10) {
+    try {
+      return SpreadsheetApp.openById(id);
+    } catch (e) {
+      // si falla, intentar con la planilla activa
+    }
+  }
+  const activo = SpreadsheetApp.getActiveSpreadsheet();
+  if (activo) return activo;
+  throw new Error(
+    "No se pudo abrir la planilla. Vinculá el script desde Extensiones > Apps Script dentro de tu Google Sheet, o configurá SPREADSHEET_ID."
+  );
+}
 
 function doGet(e) {
   try {
-    let libro;
-    if (
-      SPREADSHEET_ID &&
-      SPREADSHEET_ID.indexOf(" ") === -1 &&
-      SPREADSHEET_ID.length > 20
-    ) {
-      libro = SpreadsheetApp.openById(SPREADSHEET_ID);
-    } else {
-      libro = SpreadsheetApp.getActiveSpreadsheet();
-    }
-
-    if (!libro) {
-      return respuestaJSON({
-        status: "error",
-        mensaje:
-          "No se pudo abrir la planilla. Verificá SPREADSHEET_ID o que el script esté ligado a la hoja.",
-      });
-    }
+    const libro = obtenerLibro();
 
     let hoja = libro.getSheetByName(NOMBRE_HOJA);
     let hojaUsada = NOMBRE_HOJA;
 
     if (!hoja) {
       const hojas = libro.getSheets();
-      if (hojas.length === 0) {
+      if (!hojas || hojas.length === 0) {
         return respuestaJSON({
           status: "error",
           mensaje: "No se encontró ninguna hoja en el archivo.",
@@ -82,7 +64,7 @@ function doGet(e) {
     const valores = hoja.getDataRange().getValues();
 
     if (valores.length < 2) {
-      return respuestaJSON({ status: "success", data: [] });
+      return respuestaJSON({ status: "success", data: [], hoja: hojaUsada });
     }
 
     const encabezados = valores[0].map((h) =>
@@ -118,17 +100,22 @@ function doGet(e) {
 
     return respuestaJSON({ status: "success", data: viajes, hoja: hojaUsada });
   } catch (error) {
-    return respuestaJSON({ status: "error", mensaje: error.toString() });
+    return respuestaJSON({ status: "error", mensaje: String(error) });
   }
 }
 
 function doPost(e) {
   try {
     const datos = e && e.parameter ? e.parameter : {};
-    const cuerpo =
-      e && e.postData && e.postData.contents
-        ? JSON.parse(e.postData.contents)
-        : {};
+    let cuerpo = {};
+    try {
+      cuerpo =
+        e && e.postData && e.postData.contents
+          ? JSON.parse(e.postData.contents)
+          : {};
+    } catch (err) {
+      cuerpo = {};
+    }
 
     const nombre = cuerpo.nombre || datos.nombre || "";
     const email = cuerpo.email || datos.email || "";
@@ -138,7 +125,7 @@ function doPost(e) {
     const fecha =
       cuerpo.fecha || datos.fecha || new Date().toLocaleString("es-AR");
 
-    const libro = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const libro = obtenerLibro();
     let hoja = libro.getSheetByName(NOMBRE_HOJA_CONTACTO);
 
     if (!hoja) {
@@ -160,7 +147,7 @@ function doPost(e) {
       mensaje: "Consulta guardada correctamente",
     });
   } catch (error) {
-    return respuestaJSON({ success: false, mensaje: error.toString() });
+    return respuestaJSON({ success: false, mensaje: String(error) });
   }
 }
 

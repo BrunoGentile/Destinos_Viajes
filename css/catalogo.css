@@ -1,0 +1,138 @@
+.filtros {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    background: white;
+    padding: 1.5rem;
+    border-radius: 10px;
+    border: 2px solid #e0e0e0;
+    margin-bottom: 2rem;
+}
+
+.filtro-grupo {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.filtro-grupo label {
+    font-weight: 600;
+    color: #ff6600;
+    font-size: 0.9rem;
+}
+
+.filtro-grupo input,
+.filtro-grupo select {
+    padding: 0.6rem;
+    border: 2px solid #e0e0e0;
+    border-radius: 5px;
+    font-size: 0.9rem;
+    font-family: inherit;
+}
+
+.filtro-grupo input:focus,
+.filtro-grupo select:focus {
+    outline: none;
+    border-color: #ff6600;
+}
+
+.promo-card {
+    display: flex;
+    flex-direction: column;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+    background: white;
+    border: 2px solid #e0e0e0;
+    transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+    height: 100%;
+}
+
+.promo-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 20px rgba(255, 102, 0, 0.18);
+    border-color: #ff6600;
+}
+
+.promo-img {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+    background: linear-gradient(135deg, #000 0%, #ff6600 100%);
+}
+
+.promo-body {
+    padding: 1rem 1rem 1.2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    flex: 1;
+}
+
+.promo-titulo {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #000;
+    line-height: 1.3;
+}
+
+.promo-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 0.8rem;
+    font-size: 0.85rem;
+    color: #555;
+}
+
+.promo-meta-item {
+    display: flex;
+    gap: 0.3rem;
+    align-items: center;
+}
+
+.promo-precio {
+    color: #ff6600;
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.promo-empresa {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.85rem;
+    color: #333;
+}
+
+.promo-botones {
+    margin-top: auto;
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.btn-small {
+    padding: 0.5rem 0.9rem;
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.85rem;
+    border: none;
+    cursor: pointer;
+}
+
+.btn-detalle {
+    background: #000;
+    color: white;
+}
+
+.btn-wsp {
+    background: #25d366;
+    color: white;
+}
+
+@media (max-width: 600px) {
+    .filtros {
+        grid-template-columns: 1fr;
+    }
+}

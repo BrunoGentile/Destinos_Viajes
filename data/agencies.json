@@ -30,5 +30,13 @@
     "logo": "",
     "description": "Agencia de viajes y turismo",
     "active": true
+  },
+  {
+    "id": "gaspar-diaz",
+    "name": "Gaspar Díaz Turismo",
+    "website": "https://gaspardiazturismo.com.ar/",
+    "logo": "",
+    "description": "Agencia de viajes y turismo",
+    "active": true
   }
 ]

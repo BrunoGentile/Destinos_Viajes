@@ -9,11 +9,12 @@
    ============================================================ */
 
 import { escaparHTML, normalizarTexto, formatearPrecio, mesNombre, urlWhatsApp } from './js/utils.js?v=2';
+import { DATA_CONFIG } from './js/config.js?v=1';
 
 const CONFIG = {
-    // Opcional: URL de tu propio Web App de Apps Script (termina en /exec).
-    // Vacío = usar data/promotions.json (recomendado, sin planilla hardcodeada).
-    SHEETS_URL: '',
+    // Fuente dinámica: se configura en js/config.js (DATA_CONFIG.SCRIPT_URL).
+    // Si queda vacía o falla, se usa data/promotions.json como respaldo.
+    SHEETS_URL: DATA_CONFIG.SCRIPT_URL,
 
     // URL independiente para el formulario de contacto.
     CONTACT_SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbyHO5T8QSrCpE1XRdcoZ7ef1VLhoz6hug377tfi1yohgeSVQuUB_PyWkWJ5YtfES4LD/exec',
@@ -25,8 +26,8 @@ const CONFIG = {
 };
 
 const RUTAS = {
-    promociones: 'data/promotions.json',
-    agencias: 'data/agencies.json'
+    promociones: DATA_CONFIG.PROMOTIONS_PATH,
+    agencias: DATA_CONFIG.AGENCIES_PATH
 };
 
 let catalogo = [];
@@ -218,9 +219,28 @@ function normalizarViajes(resultado) {
 }
 
 async function cargarDesdeSheets() {
-    const respuesta = await fetch(`${CONFIG.SHEETS_URL}?t=${Date.now()}`);
+    const base = String(CONFIG.SHEETS_URL || '').trim();
+    const separador = base.includes('?') ? '&' : '?';
+    const respuesta = await fetch(`${base}${separador}action=catalog&t=${Date.now()}`);
     if (!respuesta.ok) throw new Error(`Sheet respondió ${respuesta.status}`);
-    return normalizarViajes(await respuesta.text());
+
+    const payload = await respuesta.json();
+    if (payload && payload.status === 'error') {
+        throw new Error(payload.mensaje || 'Error del script');
+    }
+
+    // Nuevo formato: catálogo completo (promotions/agencies)
+    if (payload && Array.isArray(payload.promotions)) {
+        return {
+            modo: 'script-catalogo',
+            promociones: payload.promotions,
+            agencias: Array.isArray(payload.agencies) ? payload.agencies : []
+        };
+    }
+
+    // Compatibilidad: formato viejo (filas simples)
+    const viajes = normalizarViajes(payload);
+    return { modo: 'sheets', viajes };
 }
 
 /* ------------------------------------------------------------
@@ -406,11 +426,18 @@ async function cargarHome() {
         let datos;
         if (CONFIG.SHEETS_URL && CONFIG.SHEETS_URL.includes('/exec')) {
             try {
-                const viajesSheet = await cargarDesdeSheets();
-                if (viajesSheet.length) datos = { modo: 'sheets', viajes: viajesSheet };
-                else console.warn('La Sheet devolvió 0 filas. Usando catálogo local.');
+                const respuesta = await cargarDesdeSheets();
+
+                if (respuesta.modo === 'script-catalogo' && Array.isArray(respuesta.promociones) && respuesta.promociones.length) {
+                    agencias = respuesta.agencias || [];
+                    datos = { modo: 'script-catalogo', viajes: prepararCatalogo(respuesta.promociones, agencias) };
+                } else if (respuesta.modo === 'sheets' && Array.isArray(respuesta.viajes) && respuesta.viajes.length) {
+                    datos = { modo: 'sheets', viajes: respuesta.viajes };
+                } else {
+                    console.warn('La fuente dinámica no devolvió promociones. Usando catálogo local.');
+                }
             } catch (error) {
-                console.warn('No se pudo leer la Sheet; usando catálogo local:', error);
+                console.warn('No se pudo leer la fuente dinámica; usando catálogo local:', error);
             }
         }
 
@@ -426,7 +453,8 @@ async function cargarHome() {
         ultimosDatosJSON = firma;
         catalogo = datos.viajes;
         renderizarPagina();
-        console.log(`✅ Home cargada desde ${datos.modo === 'sheets' ? 'Google Sheets' : 'data/promotions.json'} (${catalogo.length} promociones)`);
+        const origen = datos.modo === 'local' ? 'data/promotions.json' : 'Google Apps Script';
+        console.log(`✅ Home cargada desde ${origen} (${catalogo.length} promociones)`);
 
     } catch (error) {
         console.error('❌ Error al cargar la home:', error);

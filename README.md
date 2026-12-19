@@ -24,7 +24,9 @@ Transformación de sitio estático a comparador inspirado en Trivago, enfocado a
 ├── data/agencies.json, data/promotions.json, schema.md
 ├── js/utils.js
 ├── .env.example
-└── google-apps-script.gs (existente)
+├── js/config.js (URL del Apps Script / rutas locales)
+├── js/data-source.js (carga dinámica + fallback local)
+└── google-apps-script.gs (Apps Script: Promotions/Agencies/Consultas)
 ```
 
 ## Uso rápido
@@ -40,7 +42,7 @@ Transformación de sitio estático a comparador inspirado en Trivago, enfocado a
 - `data/agencies.json`: configuración de agencias.
 - `data/promotions.json`: promociones. Campo `status`: active|paused|expired|archived. Solo `active` se muestran en home, catálogo, detalle y comparador.
 - La home muestra primero 3 ofertas por agencia activa y luego el resto, sin ordenar por precio ni declarar ganadores. Los campos “Consultar” significan que la agencia no publicó ese dato.
-- `index.js` tiene `CONFIG.SHEETS_URL` vacío por defecto. Si se pega una URL `/exec` propia, la home puede volver a leer una Google Sheet; si falla, vuelve al catálogo local.
+- `js/config.js` centraliza la fuente de datos. Si pegás una URL `/exec` de Google Apps Script en `SCRIPT_URL`, home/catálogo/detalle/comparador leen la Sheet en forma dinámica; si está vacío o falla, usan `data/promotions.json` como respaldo.
 
 ## WhatsApp
 Todas las consultas usan: `https://wa.me/5491139020871`. Mensaje dinámico con datos disponibles. No se inventan campos faltantes.

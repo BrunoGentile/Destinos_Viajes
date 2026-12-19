@@ -1,21 +1,16 @@
 import { escaparHTML, normalizarTexto, formatearPrecio, mesNombre, numeroMes, urlWhatsApp } from './utils.js?v=2';
-
-const PROMOTIONS_PATH = 'data/promotions.json';
-const AGENCIES_PATH = 'data/agencies.json';
+import { cargarCatalogo } from './data-source.js?v=1';
 
 let promociones = [];
 let agencias = [];
 
 async function cargarDatos() {
     try {
-        const [respProm, respAg] = await Promise.all([
-            fetch(PROMOTIONS_PATH + '?t=' + Date.now()),
-            fetch(AGENCIES_PATH + '?t=' + Date.now())
-        ]);
-        if (respProm.ok) promociones = await respProm.json();
-        if (respAg.ok) agencias = await respAg.json();
+        const datos = await cargarCatalogo();
+        promociones = Array.isArray(datos.promotions) ? datos.promotions : [];
+        agencias = Array.isArray(datos.agencies) ? datos.agencies : [];
     } catch (e) {
-        console.warn('Error cargando datos locales:', e);
+        console.warn('Error cargando catálogo:', e);
     }
 }
 

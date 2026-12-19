@@ -13,6 +13,33 @@ function normalizarRespuestaScript(payload) {
   return { promotions, agencies };
 }
 
+async function cargarDesdeSupabase() {
+  const url = String(DATA_CONFIG.SUPABASE_URL || '').trim().replace(/\/$/, '');
+  const key = String(DATA_CONFIG.SUPABASE_ANON_KEY || '').trim();
+  if (!url || !key) throw new Error('Supabase no configurado');
+
+  const headers = {
+    apikey: key,
+    Authorization: `Bearer ${key}`
+  };
+
+  const [promResp, agResp] = await Promise.all([
+    fetch(`${url}/rest/v1/promotions?select=*&status=eq.active&order=last_verified_at.desc.nullslast,departure_date.asc.nullslast`, { headers }),
+    fetch(`${url}/rest/v1/agencies?select=*&active=eq.true&order=name.asc`, { headers })
+  ]);
+
+  if (!promResp.ok) throw new Error(`Supabase promotions respondió ${promResp.status}`);
+  if (!agResp.ok) throw new Error(`Supabase agencies respondió ${agResp.status}`);
+
+  const promotions = await promResp.json();
+  const agencies = await agResp.json();
+  if (!Array.isArray(promotions) || !Array.isArray(agencies)) {
+    throw new Error('Respuesta Supabase inválida');
+  }
+
+  return { promotions, agencies, source: 'supabase' };
+}
+
 async function cargarDesdeScript() {
   const base = String(DATA_CONFIG.SCRIPT_URL || '').trim();
   if (!base || !base.includes('/exec')) {
@@ -54,6 +81,16 @@ async function cargarDesdeLocales() {
 }
 
 export async function cargarCatalogo() {
+  const supabaseUrl = String(DATA_CONFIG.SUPABASE_URL || '').trim();
+  const supabaseKey = String(DATA_CONFIG.SUPABASE_ANON_KEY || '').trim();
+  if (supabaseUrl && supabaseKey) {
+    try {
+      return await cargarDesdeSupabase();
+    } catch (error) {
+      console.warn('No se pudo cargar desde Supabase, usando siguiente fuente:', error);
+    }
+  }
+
   if (String(DATA_CONFIG.SCRIPT_URL || '').trim().includes('/exec')) {
     try {
       return await cargarDesdeScript();
@@ -61,5 +98,6 @@ export async function cargarCatalogo() {
       console.warn('No se pudo cargar desde Google Apps Script, usando respaldo local:', error);
     }
   }
+
   return cargarDesdeLocales();
 }

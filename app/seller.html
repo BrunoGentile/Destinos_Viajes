@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vendedor - Destinos y Viajes</title>
+  <link rel="stylesheet" href="../css/estilo.css">
+  <link rel="stylesheet" href="../css/app.css">
+</head>
+<body class="app-body">
+  <main class="app-shell">
+    <div class="app-card">
+      <div class="app-header">
+        <div>
+          <span class="app-badge">Vendedor freelance</span>
+          <h1 class="app-title" style="margin-top:.5rem;">Panel de vendedor</h1>
+          <p id="who" class="app-muted">Cargando...</p>
+        </div>
+        <div class="app-actions">
+          <a class="app-btn light" href="../catalogo.html">Ver catálogo</a>
+          <button id="logout" class="app-btn secondary" type="button">Salir</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="msg"></div>
+
+    <div class="app-grid">
+      <div class="app-card"><div class="app-muted small">Promociones activas visibles</div><div id="kpiPromos" class="app-kpi">-</div></div>
+      <div class="app-card"><div class="app-muted small">Agencias activas</div><div id="kpiAgencies" class="app-kpi">-</div></div>
+    </div>
+
+    <div class="app-card">
+      <h2 style="margin-bottom:.75rem;">Catálogo disponible para vender</h2>
+      <p class="app-muted small">Fase 1: acceso de solo lectura al catálogo activo. En fases siguientes se agrega atribución de ventas, comisiones y suscripción.</p>
+      <div style="overflow:auto;">
+        <table class="app-table">
+          <thead><tr><th>Destino</th><th>Agencia</th><th>Precio</th><th>Salida</th><th>Fuente</th></tr></thead>
+          <tbody id="rows"><tr><td colspan="5">Cargando...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <script type="module">
+    import { requireRole, signOut, escapeHtml } from '../js/auth.js';
+    import { getSupabase } from '../js/supabase-browser.js';
+
+    const msg = document.getElementById('msg');
+    const gate = await requireRole(['seller', 'admin']);
+    if (!gate.ok) {
+      window.location.href = gate.reason === 'no_session' ? '/app/login.html' : '/app/index.html';
+    } else {
+      const { profile } = gate;
+      document.getElementById('who').textContent = `${profile.email || ''} · ${profile.role}`;
+      const supabase = getSupabase();
+      const [promos, agencies] = await Promise.all([
+        supabase.from('promotions').select('id,destination,name,price,currency,departure_date,source_url,agency_id').eq('status','active').order('last_verified_at', { ascending: false }).limit(100),
+        supabase.from('agencies').select('id,name').eq('active', true)
+      ]);
+      if (promos.error) msg.innerHTML = `<div class="app-error">Error: ${escapeHtml(promos.error.message)}</div>`;
+      const agMap = new Map((agencies.data || []).map(a => [a.id, a.name]));
+      const rows = promos.data || [];
+      document.getElementById('kpiPromos').textContent = rows.length;
+      document.getElementById('kpiAgencies').textContent = (agencies.data || []).length;
+      document.getElementById('rows').innerHTML = rows.length ? rows.map(p => `
+        <tr>
+          <td>${escapeHtml(p.destination || p.name || '')}</td>
+          <td>${escapeHtml(agMap.get(p.agency_id) || p.agency_id || '')}</td>
+          <td>${p.price == null ? 'Consultar' : `${escapeHtml(p.currency || 'ARS')} ${p.price}`}</td>
+          <td>${escapeHtml(p.departure_date || '-')}</td>
+          <td>${p.source_url ? `<a href="${escapeHtml(p.source_url)}" target="_blank" rel="noopener noreferrer">Ver</a>` : '-'}</td>
+        </tr>
+      `).join('') : '<tr><td colspan="5">No hay promociones activas.</td></tr>';
+    }
+
+    document.getElementById('logout').addEventListener('click', async () => { await signOut(); window.location.href = '/app/login.html'; });
+  </script>
+</body>
+</html>

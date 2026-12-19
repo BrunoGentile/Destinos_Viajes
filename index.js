@@ -10,6 +10,7 @@
 
 import { escaparHTML, normalizarTexto, formatearPrecio, mesNombre, urlWhatsApp } from './js/utils.js?v=2';
 import { DATA_CONFIG } from './js/config.js?v=1';
+import { cargarCatalogo } from './js/data-source.js?v=1';
 
 const CONFIG = {
     // Fuente dinámica: se configura en js/config.js (DATA_CONFIG.SCRIPT_URL).
@@ -423,37 +424,20 @@ async function cargarHome() {
     if (!contenedor) return;
 
     try {
-        let datos;
-        if (CONFIG.SHEETS_URL && CONFIG.SHEETS_URL.includes('/exec')) {
-            try {
-                const respuesta = await cargarDesdeSheets();
+        const datos = await cargarCatalogo();
+        agencias = Array.isArray(datos.agencies) ? datos.agencies : [];
+        const viajes = prepararCatalogo(datos.promotions || [], agencias);
 
-                if (respuesta.modo === 'script-catalogo' && Array.isArray(respuesta.promociones) && respuesta.promociones.length) {
-                    agencias = respuesta.agencias || [];
-                    datos = { modo: 'script-catalogo', viajes: prepararCatalogo(respuesta.promociones, agencias) };
-                } else if (respuesta.modo === 'sheets' && Array.isArray(respuesta.viajes) && respuesta.viajes.length) {
-                    datos = { modo: 'sheets', viajes: respuesta.viajes };
-                } else {
-                    console.warn('La fuente dinámica no devolvió promociones. Usando catálogo local.');
-                }
-            } catch (error) {
-                console.warn('No se pudo leer la fuente dinámica; usando catálogo local:', error);
-            }
-        }
-
-        if (!datos) {
-            const locales = await cargarCatalogoLocal();
-            agencias = locales.agencias || [];
-            datos = { modo: 'local', viajes: prepararCatalogo(locales.promociones, agencias) };
-        }
-
-        const firma = JSON.stringify(datos.viajes);
+        const firma = JSON.stringify(viajes);
         if (firma === ultimosDatosJSON && catalogo.length) return;
 
         ultimosDatosJSON = firma;
-        catalogo = datos.viajes;
+        catalogo = viajes;
         renderizarPagina();
-        const origen = datos.modo === 'local' ? 'data/promotions.json' : 'Google Apps Script';
+
+        const origen = datos.source === 'supabase' ? 'Supabase'
+            : datos.source === 'script' ? 'Google Apps Script'
+            : 'data/promotions.json';
         console.log(`✅ Home cargada desde ${origen} (${catalogo.length} promociones)`);
 
     } catch (error) {

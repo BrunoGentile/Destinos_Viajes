@@ -1,0 +1,14 @@
+[build]
+  publish = "."
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+
+# Las Netlify Functions se expondrán bajo /.netlify/functions/*
+# Ejemplo futuro:
+# /api/*  -> /.netlify/functions/:splat
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/:splat"
+  status = 200

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel - Destinos y Viajes</title>
+  <link rel="stylesheet" href="../css/estilo.css">
+  <link rel="stylesheet" href="../css/app.css">
+</head>
+<body class="app-body">
+  <main class="app-shell">
+    <div class="app-card">
+      <h1 class="app-title">Panel</h1>
+      <p id="estado" class="app-muted">Verificando sesión...</p>
+    </div>
+  </main>
+  <script type="module">
+    import { getMyProfile, roleHome, signOut } from '../js/auth.js';
+
+    const estado = document.getElementById('estado');
+    const { user, profile } = await getMyProfile();
+
+    if (!user) {
+      window.location.href = '/app/login.html';
+    } else if (!profile) {
+      estado.innerHTML = 'No se encontró perfil. Si es tu primer ingreso, un admin debe activarte. <button id="logout" class="app-btn light" style="margin-left:.5rem;">Salir</button>';
+      document.getElementById('logout')?.addEventListener('click', async () => { await signOut(); window.location.href = '/app/login.html'; });
+    } else if (!profile.active) {
+      estado.innerHTML = `Tu cuenta (${profile.email || user.email || ''}) está inactiva. <button id="logout" class="app-btn light" style="margin-left:.5rem;">Salir</button>`;
+      document.getElementById('logout')?.addEventListener('click', async () => { await signOut(); window.location.href = '/app/login.html'; });
+    } else {
+      window.location.href = roleHome(profile.role);
+    }
+  </script>
+</body>
+</html>

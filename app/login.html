@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ingresar - Destinos y Viajes</title>
+  <link rel="stylesheet" href="../css/estilo.css">
+  <link rel="stylesheet" href="../css/app.css">
+</head>
+<body class="app-body">
+  <header>
+    <nav>
+      <div class="logo">
+        <span class="logo-destinos">Destinos</span>
+        <span class="logo-viajes">Y VIAJES</span>
+      </div>
+      <ul class="nav-links">
+        <li><a href="../index.html">Inicio</a></li>
+        <li><a href="../catalogo.html">Catálogo</a></li>
+        <li><a href="login.html">Ingresar</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="app-shell">
+    <div class="app-card" style="max-width:560px;margin:2rem auto;">
+      <h1 class="app-title">Ingresar al panel</h1>
+      <p class="app-muted">Acceso para <strong>admin</strong>, <strong>empresas</strong> y <strong>vendedores freelance</strong>. Los clientes finales no necesitan cuenta para ver el catálogo.</p>
+
+      <div id="estado" class="app-notice" style="margin-top:1rem;">Verificando configuración...</div>
+
+      <div class="app-actions">
+        <button id="btnGoogle" class="app-btn" type="button">Continuar con Google</button>
+        <a class="app-btn light" href="../index.html">Volver al sitio</a>
+      </div>
+
+      <p class="small app-muted" style="margin-top:1rem;">
+        Si es tu primer ingreso, un administrador debe activar tu cuenta y asignarte el rol.
+      </p>
+    </div>
+  </main>
+
+  <script type="module">
+    import { isSupabaseConfigured } from '../js/supabase-browser.js';
+    import { getSession, signInWithGoogle, getMyProfile, roleHome } from '../js/auth.js';
+
+    const estado = document.getElementById('estado');
+    const btn = document.getElementById('btnGoogle');
+
+    async function init() {
+      if (!isSupabaseConfigured()) {
+        estado.className = 'app-error';
+        estado.textContent = 'Supabase no está configurado. Completá SUPABASE_URL y SUPABASE_ANON_KEY en js/config.js.';
+        btn.disabled = true;
+        return;
+      }
+
+      const { user } = await getSession();
+      if (!user) {
+        estado.className = 'app-notice';
+        estado.textContent = 'Iniciá sesión con tu cuenta de Google.';
+        return;
+      }
+
+      const { profile } = await getMyProfile();
+      if (profile?.active) {
+        window.location.href = roleHome(profile.role);
+        return;
+      }
+
+      estado.className = 'app-notice';
+      estado.textContent = 'Sesión iniciada. Tu cuenta todavía no está activa o no tiene rol asignado. Pedile a un administrador que te habilite.';
+    }
+
+    btn.addEventListener('click', async () => {
+      btn.disabled = true;
+      btn.textContent = 'Redirigiendo...';
+      try {
+        await signInWithGoogle();
+      } catch (e) {
+        estado.className = 'app-error';
+        estado.textContent = e.message || 'No se pudo iniciar sesión con Google.';
+        btn.disabled = false;
+        btn.textContent = 'Continuar con Google';
+      }
+    });
+
+    init();
+  </script>
+</body>
+</html>

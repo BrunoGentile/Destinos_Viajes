@@ -6,5 +6,10 @@ export const DATA_CONFIG = {
 
   // Respaldo local (se usa si SCRIPT_URL está vacío o falla).
   PROMOTIONS_PATH: 'data/promotions.json',
-  AGENCIES_PATH: 'data/agencies.json'
+  AGENCIES_PATH: 'data/agencies.json',
+
+  // Fase 0 (Supabase): usar SOLO la anon key pública. Nunca poner service_role en frontend.
+  // Cuando estén configurados, el catálogo lee desde Supabase (RLS) y cae a Script/JSON si falla.
+  SUPABASE_URL: 'https://xqhchvlrvytpitgeokeu.supabase.co',
+  SUPABASE_ANON_KEY: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhxaGNodmxydnl0cGl0Z2Vva2V1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc2MzQwNDUsImV4cCI6MjExMzIxMDA0NX0.YlBJRcg2VSWlhdi8_IzgX0FEYlscJRZpbf2MQ-4Ib6E'
 };

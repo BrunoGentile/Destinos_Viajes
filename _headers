@@ -4,4 +4,4 @@
   X-Frame-Options: DENY
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
-  Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self' https://script.google.com https://script.googleusercontent.com; script-src 'self' https://esm.sh; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; connect-src 'self' https://*.supabase.co https://esm.sh https://script.google.com https://script.googleusercontent.com https://api.mercadopago.com; font-src 'self' https: data:;
+  Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self' https://script.google.com https://script.googleusercontent.com; script-src 'self' https://esm.sh; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; connect-src 'self' https://*.supabase.co https://esm.sh https://script.google.com https://script.googleusercontent.com https://api.mercadopago.com; navigate-to 'self' https://*.supabase.co https://accounts.google.com; font-src 'self' https: data:;

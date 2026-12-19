@@ -1,161 +1,17 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - Destinos y Viajes</title>
-    <link rel="stylesheet" href="/css/login.css">
-    
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="refresh" content="0; url=/app/login.html">
+  <title>Ingresar - Destinos y Viajes</title>
+  <link rel="stylesheet" href="/css/login.css">
 </head>
 <body>
-    <div class="login-container">
-        <nav style="margin-bottom: 20px;">
-            <a href="index.html" style="color: #FF8C00; text-decoration: none;">← Volver al inicio</a>
-        </nav>
-        <h1>Iniciar Sesión</h1>
-        
-        <div class="error-message" id="errorMessage"></div>
-        <div class="success-message" id="successMessage"></div>
-
-        <form id="loginForm">
-            <div class="form-group">
-                <label for="email">Correo Electrónico</label>
-                <input 
-                    type="email" 
-                    id="email" 
-                    name="email" 
-                    placeholder="tu@email.com" 
-                    required
-                >
-            </div>
-
-            <div class="form-group">
-                <label for="password">Contraseña</label>
-                <input 
-                    type="password" 
-                    id="password" 
-                    name="password" 
-                    placeholder="Ingresa tu contraseña" 
-                    required
-                >
-            </div>
-
-            <div class="remember-forgot">
-                <label>
-                    <input type="checkbox" id="remember" name="remember">
-                    Recuérdame
-                </label>
-                <a href="#forgot-password">¿Olvidaste tu contraseña?</a>
-            </div>
-
-            <button type="submit" class="login-btn">Iniciar Sesión</button>
-        </form>
-
-        <div class="signup-link">
-            ¿No tienes cuenta? <a href="signup.html">Regístrate aquí</a>
-        </div>
-    </div>
-
-    <script>
-        const API_URL = 'http://localhost:8090/api/auth';
-        const loginForm = document.getElementById('loginForm');
-        const errorMessage = document.getElementById('errorMessage');
-        const successMessage = document.getElementById('successMessage');
-
-        loginForm.addEventListener('submit', async function(e) {
-            e.preventDefault();
-
-            const email = document.getElementById('email').value;
-            const password = document.getElementById('password').value;
-            const remember = document.getElementById('remember').checked;
-
-            // Validación básica
-            if (!email || !password) {
-                showError('Por favor, completa todos los campos');
-                return;
-            }
-
-            if (!isValidEmail(email)) {
-                showError('Por favor, ingresa un correo válido');
-                return;
-            }
-
-            if (password.length < 6) {
-                showError('La contraseña debe tener al menos 6 caracteres');
-                return;
-            }
-
-            // Enviar solicitud de login al backend
-            try {
-                const response = await fetch(API_URL + '/login', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
-                    body: JSON.stringify({
-                        email: email,
-                        contrasena: password
-                    })
-                });
-
-                const data = await response.json();
-
-                if (response.ok && data.exitoso) {
-                    // Guardar token en localStorage
-                    localStorage.setItem('token', data.token);
-                    localStorage.setItem('usuario', JSON.stringify(data.usuario));
-                    
-                    // Guardar preferencia de recordar
-                    if (remember) {
-                        localStorage.setItem('email', email);
-                    }
-
-                    showSuccess('¡Inicio de sesión exitoso!');
-                    
-                    // Redirección después de 1.5 segundos
-                    setTimeout(() => {
-                        window.location.href = 'index.html';
-                    }, 1500);
-                } else {
-                    showError(data.mensaje || 'Error al iniciar sesión');
-                }
-
-            } catch (error) {
-                console.error('Error:', error);
-                showError('Error de conexión con el servidor. Por favor, verifica que el backend está corriendo en http://localhost:8090');
-            }
-        });
-
-        function isValidEmail(email) {
-            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-            return emailRegex.test(email);
-        }
-
-        function showError(message) {
-            errorMessage.textContent = message;
-            errorMessage.style.display = 'block';
-            successMessage.style.display = 'none';
-        }
-
-        function showSuccess(message) {
-            successMessage.textContent = message;
-            successMessage.style.display = 'block';
-            errorMessage.style.display = 'none';
-        }
-
-        function hideMessages() {
-            errorMessage.style.display = 'none';
-            successMessage.style.display = 'none';
-        }
-
-        // Cargar email guardado si existe
-        window.addEventListener('load', function() {
-            const savedEmail = localStorage.getItem('email');
-            if (savedEmail) {
-                document.getElementById('email').value = savedEmail;
-                document.getElementById('remember').checked = true;
-            }
-        });
-    </script>
+  <div class="login-container">
+    <h1>Ingresar</h1>
+    <p>Redirigiendo al acceso con Google...</p>
+    <p><a href="/app/login.html" style="color:#FF8C00;">Hacé clic acá si no se redirige automáticamente.</a></p>
+  </div>
 </body>
 </html>

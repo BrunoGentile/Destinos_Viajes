@@ -36,6 +36,10 @@
 - services_not_included (string)
 - cancellation_conditions (string)
 - availability (string)
+- cupo_total (number|null) - Fase 2/Supabase. `null` = no informado ("Consultar")
+- cupo_reservado (number) - Fase 2/Supabase. Default 0
+- cupo_bloqueado (number) - Fase 2/Supabase. Default 0
+- cupo_disponible (number|null) - calculado: `cupo_total - cupo_reservado - cupo_bloqueado` (nunca negativo)
 - images (array) - ["url1", "url2"]
 - image (string) - portada
 - source_url (string) - enlace original

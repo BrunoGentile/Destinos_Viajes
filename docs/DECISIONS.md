@@ -16,3 +16,11 @@
 - Los meses se normalizan con `numeroMes()` porque el dataset mezcla números y nombres en español.
 - Oeste Viajes: se incorporan las 12 ofertas de `/verano-en-bus` porque publican precio y base “por persona”. No se integran los endpoints Apps Script no documentados del sitio.
 - Pedraza: no se agregan ofertas nuevas porque la API detectada no devolvió payload verificable dentro de los límites de consulta.
+
+## Decisiones Fase 2 (2026-12-19)
+- Los cupos se guardan en Supabase, no en el frontend: `cupo_total`, `cupo_reservado`, `cupo_bloqueado` y `cupo_disponible` calculado.
+- `cupo_total = null` significa “Consultar”: nunca se muestra un número inventado.
+- RLS por `agency_id`: la agencia solo gestiona sus promociones; el admin gestiona todas.
+- Trigger impide que una agencia auto-destacar o auto-verificar promociones (`featured`, `discount_verified`, `verified`).
+- Toda creación/edición/borrado queda registrado en `promotion_audit` (solo lectura admin).
+- Todavía no hay Checkout Pro ni descuento automático de cupo: eso es Fase 3.

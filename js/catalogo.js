@@ -1,4 +1,4 @@
-import { escaparHTML, normalizarTexto, formatearPrecio, mesNombre, numeroMes, urlWhatsApp } from './utils.js?v=2';
+import { escaparHTML, normalizarTexto, formatearPrecio, formatearCupo, mesNombre, numeroMes, urlWhatsApp } from './utils.js?v=2';
 import { cargarCatalogo } from './data-source.js?v=1';
 
 let promociones = [];
@@ -147,6 +147,7 @@ function renderPromociones() {
         const agencia = escaparHTML(getAgenciaNombre(p.agency_id));
         const img = p.image || (p.images && p.images[0]) || '';
         const precio = formatearPrecio(p.price, p.currency, p.price_basis);
+        const cupo = formatearCupo(p);
         const mesAno = (p.departure_month && p.departure_year) ? `${mesNombre(p.departure_month)} ${p.departure_year}` : '';
         const duracion = (p.duration_days || p.duration_nights) ? `${p.duration_days || ''}${p.duration_days ? ' días' : ''} ${p.duration_nights ? '/ ' + p.duration_nights + ' noches' : ''}`.trim() : '';
         const transporte = escaparHTML(p.transport || '');
@@ -160,7 +161,7 @@ function renderPromociones() {
         
         return `
             <article class="promo-card">
-                <img class="promo-img" src="${escaparHTML(img || 'https://picsum.photos/seed/' + encodeURIComponent(p.id) + '/600/400')}" alt="${nombre}" loading="lazy" onerror="this.onerror=null;this.src='https://picsum.photos/seed/${encodeURIComponent(p.id)}/600/400'">
+                <img class="promo-img" src="${escaparHTML(img || 'https://picsum.photos/seed/' + encodeURIComponent(p.id) + '/600/400')}" alt="${nombre}" loading="lazy">
                 <div class="promo-body">
                     <h3 class="promo-titulo">${nombre}</h3>
                     ${destino ? `<div class="promo-meta"><div class="promo-meta-item">📍 ${destino}</div></div>` : ''}
@@ -172,6 +173,7 @@ function renderPromociones() {
                         ${hotel ? `<div class="promo-meta-item">🏨 ${hotel}</div>` : ''}
                     </div>
                     <div class="promo-precio">${precio}</div>
+                    ${cupo ? `<div class="promo-meta"><div class="promo-meta-item">${escaparHTML(cupo)}</div></div>` : ''}
                     ${actualizado ? `<div style="font-size: 0.75rem; color: #999;">Actualizado: ${actualizado}</div>` : ''}
                     ${p.taxes_fees_note ? `<div style="font-size: 0.75rem; color: #777;">${escaparHTML(p.taxes_fees_note)}</div>` : ''}
                     <div class="promo-botones">

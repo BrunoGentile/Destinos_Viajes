@@ -74,6 +74,23 @@ export function mesNombre(numero) {
     return n ? MESES[n - 1] : '';
 }
 
+// Cupo opcional. Si no hay dato, no mostramos nada (nunca inventamos disponibilidad).
+export function formatearCupo(p) {
+    if (!p) return '';
+    const disponible = p.cupo_disponible ?? p.available_slots ?? null;
+    if (disponible !== null && disponible !== undefined && disponible !== '') {
+        const n = Number(disponible);
+        if (!Number.isNaN(n)) {
+            return n > 0 ? `🎟️ ${n} cupos disponibles` : '🎟️ Sin cupos disponibles';
+        }
+    }
+    const total = p.cupo_total ?? p.capacity_total ?? null;
+    if (total !== null && total !== undefined && total !== '') {
+        return `🎟️ Cupo total: ${normalizarTexto(total)}`;
+    }
+    return '';
+}
+
 export function urlWhatsApp(numero, datos) {
     const num = normalizarTexto(numero) || '5491139020871';
     const destino = datos.destino || datos.destination || datos.name || '';

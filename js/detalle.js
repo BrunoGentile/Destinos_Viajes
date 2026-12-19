@@ -1,4 +1,4 @@
-import { escaparHTML, formatearPrecio, mesNombre, urlWhatsApp, normalizarTexto } from './utils.js?v=2';
+import { escaparHTML, formatearPrecio, formatearCupo, mesNombre, urlWhatsApp, normalizarTexto } from './utils.js?v=2';
 import { cargarCatalogo } from './data-source.js?v=1';
 
 let promociones = [];
@@ -34,6 +34,7 @@ function render() {
     const ag = getAgencia(p.agency_id);
     const img = p.image || (p.images && p.images[0]) || '';
     const precio = formatearPrecio(p.price, p.currency, p.price_basis);
+    const cupo = formatearCupo(p);
     const mesAno = (p.departure_month && p.departure_year) ? `${mesNombre(p.departure_month)} ${p.departure_year}` : (p.departure_date || '');
     const duracion = (p.duration_days !== undefined || p.duration_nights !== undefined) ? 
         `${p.duration_days !== undefined ? p.duration_days + ' días' : ''} ${p.duration_nights !== undefined ? p.duration_nights + ' noches' : ''}`.trim() : '';
@@ -68,6 +69,7 @@ function render() {
                 ${p.taxes_fees_note ? `<div><strong>Tasas, impuestos y cargos adicionales:</strong> ${escaparHTML(p.taxes_fees_note)}</div>` : ''}
                 ${p.financing ? `<div><strong>Financiación:</strong> ${escaparHTML(p.financing)}</div>` : ''}
                 ${p.availability ? `<div><strong>Disponibilidad:</strong> ${escaparHTML(p.availability)}</div>` : ''}
+                ${cupo ? `<div>${escaparHTML(cupo)}</div>` : ''}
             </div>
         </div>
         

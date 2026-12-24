@@ -24,3 +24,12 @@
 - Trigger impide que una agencia auto-destacar o auto-verificar promociones (`featured`, `discount_verified`, `verified`).
 - Toda creación/edición/borrado queda registrado en `promotion_audit` (solo lectura admin).
 - Todavía no hay Checkout Pro ni descuento automático de cupo: eso es Fase 3.
+
+## Decisiones Fase 3 (2026-12-19)
+- Checkout Pro para comprador invitado: no requiere login.
+- El frontend envía solo `promotion_id + qty + datos de contacto`; precio y moneda salen de Supabase.
+- Se reserva cupo antes de generar la preferencia y se libera si el pago falla, vence o se cancela.
+- Toda reserva nace `pending_payment`; solo el webhook aprobado la pasa a `paid`.
+- El webhook reconsulta `/payments/{id}` antes de confirmar (reconciliación).
+- Idempotencia: `request_key` en checkout y `event_key` en `payment_events`.
+- Reembolsos/contracargos van a `manual_review` (requieren revisión humana).

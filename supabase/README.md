@@ -74,6 +74,28 @@ Reglas:
 
 ---
 
+## Fase 3: Checkout Pro + webhook
+Ejecutar en SQL Editor:
+
+```text
+phase3_bookings.sql
+```
+
+Qué agrega:
+- `request_key` en `bookings` (idempotencia del checkout).
+- `checkout_url`, `confirmed_at`, `hold_expires_at`, `cupo_hold_applied`, `mp_payment_status`, `last_webhook_at`.
+- `payment_events` permite varios eventos por pago (ya no `mp_payment_id unique`).
+- RPC `reservar_cupo` / `liberar_cupo` atómicas, ejecutables solo por `service_role`.
+
+Funciones Netlify:
+- `create-checkout` → crea reserva pendiente y preferencia de MP.
+- `mp-webhook` → valida firma, consulta MP, confirma o libera cupo.
+- `expire-holds` → libera cupos abandonados.
+
+Ver `docs/PAYMENTS.md` para variables y configuración de Mercado Pago.
+
+---
+
 ## Seguridad
 - RLS habilitado en todas las tablas.
 - Catálogo público: solo lectura de promociones `active` y agencias `active`.

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reservar - Destinos y Viajes</title>
+  <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+  <header>
+    <nav>
+      <div class="logo">
+        <span class="logo-destinos">Destinos</span>
+        <span class="logo-viajes">Y VIAJES</span>
+      </div>
+      <ul class="nav-links">
+        <li><a href="index.html">Inicio</a></li>
+        <li><a href="catalogo.html">Catálogo</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main style="max-width:760px;margin:2rem auto;padding:0 1rem;">
+    <h1 style="color:#ff6600;">Reservar y pagar</h1>
+    <p class="aviso">Comprá como invitado, sin crear cuenta. El pago se confirma recién cuando Mercado Pago notifica la aprobación; mientras tanto la reserva queda <strong>pendiente de confirmación</strong>.</p>
+
+    <div id="error" class="error-message" style="display:none;"></div>
+
+    <section id="resumen" class="detalle-seccion" style="margin-bottom:1rem;">
+      <p>Cargando promoción...</p>
+    </section>
+
+    <form id="formReserva" class="detalle-seccion">
+      <div class="form-group">
+        <label for="qty">Cantidad de lugares</label>
+        <input id="qty" name="qty" type="number" min="1" max="20" value="1" required>
+      </div>
+      <div class="form-group">
+        <label for="customer_name">Nombre y apellido</label>
+        <input id="customer_name" name="customer_name" type="text" required maxlength="100" autocomplete="name">
+      </div>
+      <div class="form-group">
+        <label for="customer_email">Email</label>
+        <input id="customer_email" name="customer_email" type="email" required maxlength="160" autocomplete="email">
+      </div>
+      <div class="form-group">
+        <label for="customer_phone">Teléfono (opcional)</label>
+        <input id="customer_phone" name="customer_phone" type="tel" maxlength="40" autocomplete="tel">
+      </div>
+
+      <button id="btnPagar" class="btn-wsp-grande" type="submit">Continuar a Mercado Pago</button>
+      <p class="small" style="color:#666;margin-top:.75rem;">
+        No guardamos datos de tarjeta. El pago se realiza en el sitio de Mercado Pago.
+      </p>
+    </form>
+  </main>
+
+  <script type="module" src="js/reservar.js"></script>
+</body>
+</html>

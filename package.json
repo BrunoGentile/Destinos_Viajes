@@ -1,9 +1,12 @@
 {
   "name": "destinosyviajes-importer",
   "version": "1.0.0",
+  "private": true,
   "type": "module",
+  "description": "Comparador de destinos con catálogo en Supabase y checkout de Mercado Pago",
   "scripts": {
-    "import": "node scripts/import.js"
+    "import": "node scripts/import.js",
+    "serve": "python -m http.server 4173"
   },
   "dependencies": {
     "cheerio": "^1.1.2",

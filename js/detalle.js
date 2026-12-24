@@ -87,7 +87,10 @@ function render() {
             ${p.updated_at ? `<div>Última actualización: ${new Date(p.updated_at).toLocaleString('es-AR')}</div>` : ''}
         </div>
         
-        <a class="btn-wsp-grande" href="${wsp}" target="_blank" rel="noopener noreferrer">Consultar por WhatsApp</a>
+        <div class="app-actions-inline" style="margin-top:1rem;">
+            ${p.price != null && p.currency ? `<a class="btn-wsp-grande" href="reservar.html?id=${encodeURIComponent(p.id)}">Reservar y pagar online</a>` : ''}
+            <a class="btn-wsp-grande" href="${wsp}" target="_blank" rel="noopener noreferrer">Consultar por WhatsApp</a>
+        </div>
     `;
 }
 
